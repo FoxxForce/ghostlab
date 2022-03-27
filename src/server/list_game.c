@@ -20,13 +20,13 @@ int list_game_isempty(list_game *l)
     return l->next == NULL;
 }
 
-int list_game_length(list_game *l)
+uint8_t list_game_length(list_game *l)
 {
     if (l == NULL)
     {
         exit(EXIT_FAILURE);
     }
-    int i;
+    uint8_t i;
     for (i = 0, l = l->next; l != NULL; l = l->next, i++)
         ;
     return i;

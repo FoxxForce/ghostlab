@@ -20,7 +20,7 @@ struct list_game
 /**Crée une liste vide avec le premiere élément ne contient pas de valeur (joueur) .**/
 list_game *create_list_game();
 /**renvoie la longueur de la liste**/
-int list_game_length(list_game *l);
+uint8_t list_game_length(list_game *l);
 
 /**renvoie 1 si la liste est vide sinon 0 **/
 int list_game_isempty(list_game *l);

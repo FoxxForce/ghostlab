@@ -14,5 +14,6 @@
 #include <errno.h>
 #include "game.h"
 #include "list_game.h"
+#include "send.h"
 
 #endif // SERVER
