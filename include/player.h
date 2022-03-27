@@ -4,8 +4,8 @@
 
 struct player
 {
-    char *id;
-    char *port;
+    char id[9];
+    char port[5];
 };
 
 #endif // PLAYER
