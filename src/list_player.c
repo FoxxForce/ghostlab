@@ -80,7 +80,7 @@ int exists(list_player *list, struct player p)
     list_player *courant = list->next;
     while (courant != NULL)
     {
-        if (strncmp(courant->p.id, p.id, 8) == 0 && strncmp(courant->p.port, p.port, 8) == 0)
+        if (strncmp(courant->p.id, p.id, 8) == 0 && strncmp(courant->p.port, p.port,4 ) == 0)
         {
             courant = NULL;
             free(courant);
