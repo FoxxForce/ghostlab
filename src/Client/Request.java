@@ -12,10 +12,9 @@ public class Request{
     
     public void readServRequest(){
         try{
-            String req = "";
-            for(int i = 0; i<5; i++){
-                req = req + (char)br.read();
-            }
+            char[] buf = new char[5];
+            br.read(buf,0,5);
+            String req = new String(buf);
             if(req.equals("GAMES")){
                 String end = "";
                 String nbGames = "";
@@ -37,10 +36,9 @@ public class Request{
     public void sendServRequest(){
         try{
             BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
-            String req = "";
-            for(int i = 0; i<5; i++){
-                req = req + (char)sys.read();
-            }
+            char[] buf = new char[5];
+            sys.read(buf,0,5);
+            String req = new String(buf);
             if(req.equals("NEWPL")){
                 Scanner in = new Scanner(System.in);
                 System.out.println("Enter id (must be 8 characters) :");
