@@ -9,10 +9,10 @@ public class Client{
                 return;
             }
             Socket sock = new Socket(args[0], Integer.valueOf(args[1]));
-            BufferedReader br = new BufferedReader(new InputStreamReader(sock.getInputStream()));
-            PrintWriter pw = new PrintWriter(new OutputStreamWriter(sock.getOutputStream()));
-            Request rq = new Request(br,pw);
             while(true){
+                BufferedReader br = new BufferedReader(new InputStreamReader(sock.getInputStream()));
+                PrintWriter pw = new PrintWriter(new OutputStreamWriter(sock.getOutputStream()));
+                Request rq = new Request(br,pw);
                 rq.readServRequest();
                 rq.sendServRequest();
             }
