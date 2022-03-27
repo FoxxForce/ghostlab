@@ -1,0 +1,120 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "../include/list_player.h"
+
+list_player *create()
+{
+    list_player *l = malloc(sizeof(list_player));
+    if (l == NULL)
+    {
+        exit(EXIT_FAILURE);
+    }
+    l->next = NULL;
+    memset(l->p.id, 0, 9);
+    memset(l->p.port, 0, 5);
+    return l;
+}
+
+int list_isempty(list_player *l)
+{
+    if (l == NULL)
+    {
+        exit(EXIT_FAILURE);
+    }
+    return l->next == NULL;
+}
+
+int list_length(list_player *l)
+{
+    if (l == NULL)
+    {
+        exit(EXIT_FAILURE);
+    }
+    int i;
+    for (i = 0, l = l->next; l != NULL; l = l->next, i++)
+        ;
+    return i;
+}
+
+int insertion(list_player *list, struct player p)
+{
+    if (list == NULL)
+    {
+        return -1;
+    }
+
+    list_player *elt = malloc(sizeof(list_player));
+    strncpy(elt->p.id, p.id, 8);
+    elt->p.id[8] = '\0';
+    strncpy(elt->p.port, p.port, 4);
+    elt->p.port[4] = '\0';
+
+    elt->next = list->next;
+    list->next = elt;
+    return 0;
+}
+
+int suppression(list_player *l, struct player p)
+{
+    list_player *precedant = l;
+    list_player *courant = l->next;
+    while (courant != NULL && strcmp(courant->p.id, p.id) && strcmp(courant->p.port, p.port))
+    {
+        precedant = courant;
+        courant = courant->next;
+    }
+    if (courant == NULL)
+    {
+        return -1;
+    }
+
+    precedant->next = courant->next;
+    free(courant);
+    return 0;
+}
+
+int exists(list_player *list, struct player p)
+{
+
+    list_player *courant = list->next;
+    while (courant != NULL)
+    {
+        if (strncmp(courant->p.id, p.id, 8) == 0 && strncmp(courant->p.port, p.port, 8) == 0)
+        {
+            courant = NULL;
+            free(courant);
+            return 0;
+        }
+        courant = courant->next;
+    }
+    free(courant);
+    return 1;
+}
+
+void list_print(list_player *list){
+    list_player *courant = list->next;
+    printf("%s", list->next->p.id);
+    while (courant != NULL)
+    {
+        printf("id: %s, port: %s\n", courant->p.id, courant->p.port);
+        courant = courant->next;
+    }
+    free(courant);
+    return;
+}
+
+void list_destroy(list_player *l)
+{
+    while (l != NULL)
+    {
+        list_player *n = l->next;
+        free(l);
+        l = n;
+    }
+    return;
+}
+
+
+
+
