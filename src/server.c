@@ -11,7 +11,7 @@ void * connexion(void *info){
     memcpy(&socket_client, info, sizeof(int));
     free(info);
 
-    sprintf(message, "GAMES %u", nb_games);
+    sprintf(message, "GAMES %u***", nb_games);
     int env = send(socket_client, message, strlen(message), 0);
     if(env==-1){
         perror("error send");
