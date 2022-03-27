@@ -1,9 +1,8 @@
 #include "../../include/server.h"
 
-
 uint8_t nb_games = 2;
-game games; // faire une liste de game
-
+struct list_game * games_no_start;
+struct list_game * games_start;
 
 void * connexion(void *info){
     char message[1024];
@@ -11,27 +10,27 @@ void * connexion(void *info){
     memcpy(&socket_client, info, sizeof(int));
     free(info);
 
-    sprintf(message, "GAMES %u***", nb_games);
-    int env = send(socket_client, message, strlen(message), 0);
-    if(env==-1){
-        perror("error send");
+    
+    if(send_list_game(socket_client, games_no_start)==-1){
         return NULL;
     }
 
-    int recu = recv(socket_client, message, 5, 0);
+    int recu = recv(socket_client, message, 50, 0);
     if(recu<=0){
         perror("error recv");
         return NULL;
     }
     message[recu] = '\0';
-    if(strcmp(message, "NEWPL")==0){
+    char req[6];
+    strncpy(req, message, 5);
+    if(strcmp(req, "NEWPL")==0){
 
     }
-    else if(strcmp(message, "REGIS")==0){
+    else if(strcmp(req, "REGIS")==0){
         
     }
-    else if(strcmp(message, "GAME?")==0){
-        
+    else if(strcmp(req, "GAME?")==0){
+        send_list_game(socket_client, games_no_start);
     }
     else{
         printf("Message reçu non conforme : %s\n", message);
@@ -41,9 +40,42 @@ void * connexion(void *info){
     return NULL;
 }
 
+
+
 int main(int argc, char * argv[]) {
-    games.num = 1;
-    games.nb_player = 10;
+    games_no_start = create_list_game();
+    games_start = create_list_game();
+
+    /*list_player* joueurs= create();
+    struct player p;
+    strncpy(p.id,"joueur23",8);
+    p.id[8]='\0';
+    strncpy(p.port,"7896",4);
+    p.port[4]='\0';
+    insertion(joueurs,p);
+
+    struct game *g1 = malloc(sizeof(struct game *));
+    g1->nb_player =5;
+    g1->num = 1;
+    g1->labyrinth = NULL;
+    g1->players = joueurs;
+
+    struct game *g2 = malloc(sizeof(struct game *));
+    g2->nb_player =50;
+    g2->num = 2;
+    g2->labyrinth = NULL;
+    g2->players = joueurs;
+    
+    
+    struct game *g3 = malloc(sizeof(struct game *));
+    g3->nb_player =50;
+    g3->num = 3;
+    g3->labyrinth = NULL;
+    g3->players = joueurs;
+
+    list_game_insertion(games_no_start,g1);
+    list_game_insertion(games_no_start,g2);
+    list_game_insertion(games_no_start,g3);*/
     if(argc!=2){
         printf("Veuillez donner un numéro de port en argument\n");
         return -1;
