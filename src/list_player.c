@@ -82,11 +82,11 @@ int exists(list_player *list, struct player p)
     {
         if (strncmp(courant->p.id, p.id, 8) == 0 && strncmp(courant->p.port, p.port,4 ) == 0)
         {
-            return 0;
+            return 1;
         }
         courant = courant->next;
     }
-    return 1;
+    return 0;
 }
 
 void list_print(list_player *list){

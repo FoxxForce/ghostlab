@@ -20,7 +20,7 @@ list_player *create();
 /**renvoie la longueur de la liste**/
 int list_length(list_player *l);
 
-/**renvoie 0 si la liste est vide sinon 1 **/
+/**renvoie 1 si la liste est vide sinon 0 **/
 int list_isempty(list_player *l);
 
 /**Insère le joueur p si l'insertion se passe bien renvoie 0
@@ -32,8 +32,8 @@ int insertion(list_player *list,struct player p);
  * sinon -1**/
 int suppression (list_player *list,struct player p);
 
-/**La fonction renvoie 0 si le joueur p est déjà dans la list list
- * sinon 1**/
+/**La fonction renvoie 1 si le joueur p est déjà dans la list list
+ * sinon 0**/
 int exists(list_player *list,struct player p);
 
 /**Affiche le contenu de la liste list**/
