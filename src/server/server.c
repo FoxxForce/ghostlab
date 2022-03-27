@@ -1,4 +1,4 @@
-#include "../include/server.h"
+#include "../../include/server.h"
 
 
 uint8_t nb_games = 2;

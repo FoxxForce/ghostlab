@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../include/list_player.h"
+#include "../../include/list_player.h"
 
 list_player *create()
 {
@@ -91,7 +91,6 @@ int exists(list_player *list, struct player p)
 
 void list_print(list_player *list){
     list_player *courant = list->next;
-    printf("%s", list->next->p.id);
     while (courant != NULL)
     {
         printf("id: %s, port: %s\n", courant->p.id, courant->p.port);
@@ -110,7 +109,6 @@ void list_destroy(list_player *l)
     }
     return;
 }
-
 
 
 
