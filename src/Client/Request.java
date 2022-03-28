@@ -46,10 +46,9 @@ public class Request{
             }else if(req.equals("LIST?")){
                 Scanner in = new Scanner(System.in);
                 System.out.println("Entrez le numéro de la partie :");
-                int m = in.nextInt();
-                String mess = "LIST? "+m+"***";
-                byte[] send = mess.getBytes();
-                pw.print(send);
+                int val = in.nextInt();
+                byte m = (byte)val;
+                pw.print("LIST? "+m+"***");
                 pw.flush();
             }else if(req.equals("UNREG")){
                 pw.print("UNREG***");
@@ -57,10 +56,9 @@ public class Request{
             }else if(req.equals("SIZE?")){
                 Scanner in = new Scanner(System.in);
                 System.out.println("Entrez le numéro de la partie :");
-                int m = in.nextInt();
-                String mess = "SIZE? "+m+"***";
-                byte[] send = mess.getBytes();
-                pw.print(send);
+                int val = in.nextInt();
+                byte m = (byte)val;
+                pw.print("SIZE? "+m+"***");
                 pw.flush();
             }else{
                 System.out.println("Commande non reconnue");
