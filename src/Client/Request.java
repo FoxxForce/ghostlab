@@ -22,7 +22,6 @@ public class Request{
                 System.out.println("Il y a actuellement "+nbGames+" parties disponibles.");
                 buf = new char[12*nbGames];
                 br.read(buf,0,12*nbGames);
-                System.out.println(String.valueOf(buf));
                 for(int i=0; i<nbGames; i++){
                     System.out.println("Partie " + (byte) buf[6+12*i] + " : Nombre de joueurs " + (byte) buf[8+12*i]);
                 }
