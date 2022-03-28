@@ -46,7 +46,7 @@ int main(int argc, char * argv[]) {
     games_no_start = create_list_game();
     games_start = create_list_game();
 
-    /*list_player* joueurs= create();
+    list_player* joueurs= create();
     struct player p;
     strncpy(p.id,"joueur23",8);
     p.id[8]='\0';
@@ -75,7 +75,16 @@ int main(int argc, char * argv[]) {
 
     list_game_insertion(games_no_start,g1);
     list_game_insertion(games_no_start,g2);
-    list_game_insertion(games_no_start,g3);*/
+    list_game_insertion(games_no_start,g3);
+    list_game_insertion(games_no_start,g1);
+    list_game_insertion(games_no_start,g2);
+    list_game_insertion(games_no_start,g3);
+    list_game_insertion(games_no_start,g1);
+    list_game_insertion(games_no_start,g2);
+    list_game_insertion(games_no_start,g3);
+    list_game_insertion(games_no_start,g1);
+    list_game_insertion(games_no_start,g2);
+    list_game_insertion(games_no_start,g3);
     if(argc!=2){
         printf("Veuillez donner un numéro de port en argument\n");
         return -1;
