@@ -34,10 +34,11 @@ public class Request{
             String req = new String(buf);
             if(req.equals("NEWPL")){
                 Scanner in = new Scanner(System.in);
-                System.out.println("Entrez une identifiant (8 caractères exactement) :");
+                System.out.println("Entrez un identifiant (8 caractères exactement) :");
                 String id = in.nextLine();
                 System.out.println("Entrez un port (4 chiffres) :");
-                int port = in.nextInt();
+                int val = in.nextInt();
+                byte port = (byte)val;
                 pw.print("NEWPL "+id+" "+port+"***");
                 pw.flush();
             }else if(req.equals("GAME?")){
@@ -46,7 +47,8 @@ public class Request{
             }else if(req.equals("LIST?")){
                 Scanner in = new Scanner(System.in);
                 System.out.println("Entrez le numéro de la partie :");
-                int m = in.nextInt();
+                int val = in.nextInt();
+                byte m = (byte)val;
                 pw.print("LIST? "+m+"***");
                 pw.flush();
             }else if(req.equals("UNREG")){
@@ -55,7 +57,8 @@ public class Request{
             }else if(req.equals("SIZE?")){
                 Scanner in = new Scanner(System.in);
                 System.out.println("Entrez le numéro de la partie :");
-                int m = in.nextInt();
+                int val = in.nextInt();
+                byte m = (byte)val;
                 pw.print("SIZE? "+m+"***");
                 pw.flush();
             }else{
