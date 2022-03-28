@@ -26,7 +26,7 @@ public class Request{
         }
     }
 
-    public void sendServRequest(){
+    public void sendServRequest(OutputStream os){
         try{
             BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
             char[] buf = new char[5];
@@ -48,8 +48,10 @@ public class Request{
                 System.out.println("Entrez le numéro de la partie :");
                 int val = in.nextInt();
                 byte m = (byte)val;
-                pw.print("LIST? "+m+"***");
-                pw.flush();
+                byte[] mess = "LIST? m***".getBytes();
+                mess[6] = m;
+                os.write(mess);
+                os.flush();
             }else if(req.equals("UNREG")){
                 pw.print("UNREG***");
                 pw.flush();
@@ -58,8 +60,10 @@ public class Request{
                 System.out.println("Entrez le numéro de la partie :");
                 int val = in.nextInt();
                 byte m = (byte)val;
-                pw.print("SIZE? "+m+"***");
-                pw.flush();
+                byte[] mess = "SIZE? m***".getBytes();
+                mess[6] = m;
+                os.write(mess);
+                os.flush();
             }else{
                 System.out.println("Commande non reconnue");
             }
