@@ -17,6 +17,8 @@ int send_list_game(int socket, struct  list_game * games){
         position += sizeof(char)*6;
         memcpy(message+position, &games->g->num, sizeof(uint8_t));
         position += sizeof(uint8_t);
+        memcpy(message+position, " ", sizeof(char));
+        position += sizeof(char);
         memcpy(message+position, &games->g->nb_player, sizeof(uint8_t));
         position += sizeof(uint8_t);
         memcpy(message+position, "***", sizeof(char)*3);
