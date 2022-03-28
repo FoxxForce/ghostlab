@@ -5,16 +5,23 @@ int send_list_game(int socket, struct  list_game * games){
     uint8_t nb_games = list_game_length(games);
     char message[30*nb_games];
     int position = 0;
-    char line[30];
-    sprintf(line, "GAMES %u***", nb_games);
-    memcpy(message+position, line, strlen(line));
-    position += strlen(line);
+    memcpy(message+position,"GAMES ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, &nb_games, sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(message+position, "***", sizeof(char)*3);
+    position += sizeof(char)*3;
     for(int i=0; i<nb_games; i++){
         games=games->next;
-        sprintf(line, "OGAME %u %u***", games->g->num, games->g->nb_player );
-        printf("%s\n", line);
-        memcpy(message+position, line, strlen(line));
-        position += strlen(line);
+        memcpy(message+position,"OGAME ", sizeof(char)*6);
+        position += sizeof(char)*6;
+        memcpy(message+position, &games->g->num, sizeof(uint8_t));
+        position += sizeof(uint8_t);
+        memcpy(message+position, &games->g->nb_player, sizeof(uint8_t));
+        position += sizeof(uint8_t);
+        memcpy(message+position, "***", sizeof(char)*3);
+        position += sizeof(char)*3;
+        
     }
 
     message[position] = '\0';
