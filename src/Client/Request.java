@@ -16,8 +16,8 @@ public class Request{
             br.read(buf,0,5);
             String req = new String(buf);
             if(req.equals("GAMES")){
-                buf = new char[2];
-                br.read(buf,0,2);
+                buf = new char[5];
+                br.read(buf,0,5);
                 char nbGames = buf[1];
                 System.out.println("Il y a actuellement "+nbGames+" parties disponibles.");
             }
