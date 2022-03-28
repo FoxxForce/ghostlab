@@ -14,7 +14,7 @@ public class Client{
                 PrintWriter pw = new PrintWriter(new OutputStreamWriter(sock.getOutputStream()));
                 Request rq = new Request(br,pw);
                 rq.readServRequest();
-                rq.sendServRequest();
+                rq.sendServRequest(sock.getOutputStream());
             }
         } catch(Exception e){
             e.printStackTrace();
