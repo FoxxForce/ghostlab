@@ -16,16 +16,9 @@ public class Request{
             br.read(buf,0,5);
             String req = new String(buf);
             if(req.equals("GAMES")){
-                String end = "";
-                String nbGames = "";
-                while(!end.equals("***")){
-                    char val = (char)br.read();
-                    if(val == '*'){
-                        end += val;
-                    }else if(val != ' '){
-                        nbGames += val;
-                    }
-                }
+                buf = new char[5];
+                br.read(buf,0,5);
+                char nbGames = buf[1];
                 System.out.println("Il y a actuellement "+nbGames+" parties disponibles.");
             }
         } catch(Exception e){
