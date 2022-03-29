@@ -15,10 +15,6 @@ public class Client{
                 Request rq = new Request(br,pw);
                 rq.readServRequest();
                 rq.sendServRequest(sock.getOutputStream());
-<<<<<<< src/Client/Client.java
-
-=======
->>>>>>> src/Client/Client.java
             }
         } catch(Exception e){
             e.printStackTrace();
