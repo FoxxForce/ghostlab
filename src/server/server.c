@@ -15,7 +15,7 @@ void * connexion(void *info){
         return NULL;
     }
 
-    int recu = recv(socket_client, message, 50, 0);
+    int recu = recv(socket_client, message, 250, 0);
     if(recu<=0){
         perror("error recv");
         return NULL;
@@ -32,6 +32,13 @@ void * connexion(void *info){
     else if(strcmp(req, "GAME?")==0){
         send_list_game(socket_client, games_no_start);
     }
+    else if(strcmp(req, "LIST?")==0){
+        uint8_t m = 0;
+        memcpy(&m,message+6, sizeof(char));
+        game * g = get_game(games_no_start, m);
+        //printf("%u\n", g->num);
+        send_list_player(socket_client, g, m);
+    }
     else{
         printf("Message reçu non conforme : %s\n", message);
         close(socket_client);
@@ -45,30 +52,43 @@ void * connexion(void *info){
 int main(int argc, char * argv[]) {
     games_no_start = create_list_game();
     games_start = create_list_game();
-
     list_player* joueurs= create();
-    struct player p;
-    strncpy(p.id,"joueur23",8);
-    p.id[8]='\0';
-    strncpy(p.port,"7896",4);
-    p.port[4]='\0';
-    insertion(joueurs,p);
-
+    for(int i=0; i<10; i++){
+        struct player p;
+        char op[9];
+        sprintf(op, "Joueur0%d", i);
+        strncpy(p.id,op,8);
+        p.id[8]='\0';
+        strncpy(p.port,"7896",4);
+        p.port[4]='\0';
+        insertion(joueurs,p);
+    }
     struct game *g1 = malloc(sizeof(struct game *));
-    g1->nb_player =5;
+    g1->nb_player =10;
     g1->num = 1;
     g1->labyrinth = NULL;
     g1->players = joueurs;
 
+    joueurs= create();
+    for(int i=0; i<10; i++){
+        struct player p;
+        char op[9];
+        sprintf(op, "Joueur-%d", i);
+        strncpy(p.id,op,8);
+        p.id[8]='\0';
+        strncpy(p.port,"7896",4);
+        p.port[4]='\0';
+        insertion(joueurs,p);
+    }
     struct game *g2 = malloc(sizeof(struct game *));
-    g2->nb_player =50;
+    g2->nb_player =10;
     g2->num = 2;
     g2->labyrinth = NULL;
     g2->players = joueurs;
     
-    
+    joueurs= create();
     struct game *g3 = malloc(sizeof(struct game *));
-    g3->nb_player =50;
+    g3->nb_player = 0;
     g3->num = 3;
     g3->labyrinth = NULL;
     g3->players = joueurs;

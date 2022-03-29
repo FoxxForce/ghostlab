@@ -26,6 +26,20 @@ public class Request{
                     System.out.println("Partie " + (byte) buf[6+12*i] + " : Nombre de joueurs " + (byte) buf[8+12*i]);
                 }
             }
+            else if(req.equals("LIST!")){
+                buf = new char[7];
+                br.read(buf,0,7);
+                byte numGame = (byte) buf[1];
+                byte nbPlayers = (byte) buf[3];
+                System.out.println("Il y a actuellement "+nbPlayers+" joueurs dans la partie " + numGame + ".");
+                buf = new char[17*nbPlayers];
+                br.read(buf,0,17*nbPlayers);
+                StringBuffer message = new StringBuffer();
+                message.append(buf, 0, 17*nbPlayers);
+                for(int i=0; i<nbPlayers; i++){
+                    System.out.println(message.substring(6+17*i,14+17*i));
+                }
+            }
         } catch(Exception e){
             e.printStackTrace();
         }

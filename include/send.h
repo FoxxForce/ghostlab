@@ -16,7 +16,7 @@
 #include "list_game.h"
 
 int send_list_game(int socket, struct  list_game * game);
-
+int send_list_player(int socket, struct game * game, uint8_t m);
 
 
 

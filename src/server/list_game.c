@@ -102,3 +102,19 @@ void list_game_destroy(list_game *l)
     }
     return;
 }
+
+game * get_game(list_game * games, uint8_t m){
+    if (games == NULL)
+    {
+        exit(EXIT_FAILURE);
+    }
+    uint8_t n = list_game_length(games);
+    for(int i=0; i<n; i++){
+        games = games->next;
+        if(games->g->num==m){
+            return  games->g;
+        }
+    }
+    return NULL;
+
+}
