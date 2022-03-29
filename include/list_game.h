@@ -44,6 +44,8 @@ void list_game_print(list_game *list);
 /**Libère la mémoire alloué par l**/
 void list_game_destroy(list_game *l);
 
+game * get_game(list_game * games, uint8_t m);
+
 
 
 
