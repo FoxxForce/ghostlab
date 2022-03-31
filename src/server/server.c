@@ -6,43 +6,51 @@ struct list_game * games_start;
 
 void * connexion(void *info){
     char message[1024];
+    message[0] ='a';
+    message[1]='\n';
     int socket_client;
     memcpy(&socket_client, info, sizeof(int));
     free(info);
-
     
     if(send_list_game(socket_client, games_no_start)==-1){
         return NULL;
     }
 
-    int recu = recv(socket_client, message, 250, 0);
-    if(recu<=0){
-        perror("error recv");
-        return NULL;
-    }
-    message[recu] = '\0';
-    char req[6];
-    strncpy(req, message, 5);
-    if(strcmp(req, "NEWPL")==0){
+    while(strcmp(message, "START***")){
+        int recu = recv(socket_client, message, 50, 0);
+        if(recu<=0){
+            perror("error recv");
+            return NULL;
+        }
+        message[recu] = '\0';
+        if(VERB){
+            printf("%s\n", message);
+        }
+        if(strncmp(message, "NEWPL", 5)==0){
 
+        }
+        else if(strncmp(message, "REGIS", 5)==0){
+            
+        }
+        else if(strncmp(message, "GAME?", 5)==0){
+            send_list_game(socket_client, games_no_start);
+        }
+        else if(strncmp(message, "LIST?", 5)==0){
+            uint8_t m = 0;
+            memcpy(&m,message+6, sizeof(char));
+            game * g = get_game(games_no_start, m);
+            send_list_player(socket_client, g, m);
+        }else if(strcmp(message, "START***")==0){
+
+        }
+        else{
+            printf("Message reçu non conforme : %s\n", message);
+            close(socket_client);
+            return NULL;
+        }
     }
-    else if(strcmp(req, "REGIS")==0){
-        
-    }
-    else if(strcmp(req, "GAME?")==0){
-        send_list_game(socket_client, games_no_start);
-    }
-    else if(strcmp(req, "LIST?")==0){
-        uint8_t m = 0;
-        memcpy(&m,message+6, sizeof(char));
-        game * g = get_game(games_no_start, m);
-        //printf("%u\n", g->num);
-        send_list_player(socket_client, g, m);
-    }
-    else{
-        printf("Message reçu non conforme : %s\n", message);
-        close(socket_client);
-        return NULL;
+    printf("Start!\n");
+    while(1){  
     }
     return NULL;
 }
@@ -82,7 +90,7 @@ int main(int argc, char * argv[]) {
     }
     struct game *g2 = malloc(sizeof(struct game *));
     g2->nb_player =10;
-    g2->num = 2;
+    g2->num = 8;
     g2->labyrinth = NULL;
     g2->players = joueurs;
     
