@@ -12,9 +12,8 @@ public class Client{
             while(true){
                 BufferedReader br = new BufferedReader(new InputStreamReader(sock.getInputStream()));
                 PrintWriter pw = new PrintWriter(new OutputStreamWriter(sock.getOutputStream()));
-                Request rq = new Request(br,pw);
-                rq.readServRequest();
-                rq.sendServRequest(sock.getOutputStream());
+                Request rq = new Request(br, pw, sock.getOutputStream());
+                rq.request();
             }
         } catch(Exception e){
             e.printStackTrace();
