@@ -16,4 +16,5 @@
 #include "list_game.h"
 #include "send.h"
 
+static const int VERB = 0;
 #endif // SERVER

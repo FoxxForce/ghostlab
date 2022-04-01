@@ -14,7 +14,6 @@ public class Request{
     
     public void request(){
         try{
-            recvReplyGAME();
             BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
             char[] buf = new char[5];
             sys.read(buf,0,5);
@@ -34,6 +33,9 @@ public class Request{
             }else if(req.equals("SIZE?")){
                 sendRequestSIZE();
                 recvReplySIZE();
+            }else if(req.equals("START")){
+                sendRequestSTART();
+                recvReplySTART();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -42,6 +44,10 @@ public class Request{
         }
     }
 
+    public void sendRequestSTART() throws Exception{
+        pw.print("START***");
+        pw.flush();
+    }
     public void sendRequestSIZE() throws Exception{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez le numéro de la partie :");
@@ -82,7 +88,13 @@ public class Request{
         pw.print("NEWPL "+id+" "+port+"***");
         pw.flush();
     }
-
+    
+    public void recvReplySTART() throws Exception{
+        System.out.println("En attente que la partie commence");
+        char[] buf = new char[5];
+        br.read(buf,0,5);
+        String req = new String(buf);
+    }
     public void recvReplyUNREG() throws Exception{
         char[] buf = new char[5];
         br.read(buf,0,5);
@@ -102,48 +114,51 @@ public class Request{
         String req = new String(buf);
     }
     public void recvReplyGAME() throws Exception{
-        char[] buf = new char[5];
-        br.read(buf,0,5);
+        char[] buf = new char[10];
+        br.read(buf,0,10);
         String req = new String(buf);
-        if(req.equals("GAMES")){
-            buf = new char[5];
-            br.read(buf,0,5);
-            byte nbGames = (byte) buf[1];
+        if(req.substring(0,5).equals("GAMES")){
+            byte nbGames = (byte) buf[6];
             System.out.println("Il y a actuellement "+nbGames+" parties disponibles.");
             buf = new char[12*nbGames];
             br.read(buf,0,12*nbGames);
+            if(Client.VERB){
+                System.out.println(req + new String(buf));
+            }
             for(int i=0; i<nbGames; i++){
                 System.out.println("Partie " + (byte) buf[6+12*i] + " : Nombre de joueurs " + (byte) buf[8+12*i]);
             }
         }else{
-            System.out.println("Erreur recvReplyGAME");
+            System.out.println("Erreur recvReplyGAME" + req.substring(0,5));
         }
     }
     public void recvReplyLIST() throws Exception{
-        char[] buf = new char[5];
-        br.read(buf,0,5);
+        char[] buf = new char[12];
+        br.read(buf,0,12);
         String req = new String(buf);
-        if(req.equals("LIST!")){
-            buf = new char[7];
-            br.read(buf,0,7);
-            byte numGame = (byte) buf[1];
-            byte nbPlayers = (byte) buf[3];
+        if(req.substring(0,5).equals("LIST!")){
+            byte numGame = (byte) buf[6];
+            byte nbPlayers = (byte) buf[8];
             System.out.println("Il y a actuellement "+nbPlayers+" joueurs dans la partie " + numGame + ".");
             buf = new char[17*nbPlayers];
             br.read(buf,0,17*nbPlayers);
             StringBuffer message = new StringBuffer();
+            if(Client.VERB){
+                System.out.println(req + message);
+            }
             message.append(buf, 0, 17*nbPlayers);
             for(int i=0; i<nbPlayers; i++){
                 System.out.println(message.substring(6+17*i,14+17*i));
             }
         }
-        else if(req.equals("DUNNO")){
-            buf = new char[3];
-            br.read(buf,0,3);
-            System.out.println("La partie demandée n'existe pas.");
+        else if(req.substring(0,8).equals("DUNNO***")){
+            if(Client.VERB){
+                System.out.println(req);
+            }
+            System.out.println("La partie demandée n'existe pas." );
         }
         else{
-            System.out.println("Erreur recvReplyLIST");
+            System.out.println("Erreur recvReplyLIST" + req + req.length());
         }
     }
 }
