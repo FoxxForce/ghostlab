@@ -19,8 +19,8 @@ public class Request{
             sys.read(buf,0,5);
             String req = new String(buf);
             if(req.equals("NEWPL")){
-                sendRequestNEPLW();
-                recvReplyNEPLW();
+                sendRequestNEWPL();
+                recvReplyNEWPL();
             }else if(req.equals("GAME?")){
                 sendRequestGAME();
                 recvReplyGAME();
@@ -79,7 +79,7 @@ public class Request{
         os.flush();
     }
 
-    public void sendRequestNEPLW() throws Exception{
+    public void sendRequestNEWPL() throws Exception{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez un identifiant (8 caractères exactement) :");
         String id = in.nextLine();
@@ -101,7 +101,7 @@ public class Request{
         String req = new String(buf);
 
     }
-    public void recvReplyNEPLW() throws Exception{
+    public void recvReplyNEWPL() throws Exception{
         char[] buf = new char[5];
         br.read(buf,0,5);
         String req = new String(buf);

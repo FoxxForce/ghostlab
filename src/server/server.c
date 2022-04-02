@@ -58,6 +58,27 @@ void * connexion(void *info){
 
 
 int main(int argc, char * argv[]) {
+   /* struct labyrinth * labyrinth = create_labyrinth(10, 10);
+    printf("1\n");
+    put_ghost(labyrinth, 5);
+    printf("2\n");
+    print_labyrinth(labyrinth);
+    struct player p;
+    char op[9];
+    sprintf(op, "Joueur0%d", 1);
+    strncpy(p.id,op,8);
+    p.id[8]='\0';
+    strncpy(p.port,"7896",4);
+    p.port[4]='\0';
+    sprintf(p.x, "000");
+    sprintf(p.y, "001");
+    int v = left_move(labyrinth, &p, "001");
+    printf("%d %s %s %s\n", v, p.x, p.y, p.score);
+    v = down_move(labyrinth, &p, "003");
+    printf("%d %s %s %s\n", v, p.x, p.y, p.score);
+    print_labyrinth(labyrinth);
+    free_labyrinth(labyrinth);*/
+
     games_no_start = create_list_game();
     games_start = create_list_game();
     list_player* joueurs= create();
@@ -74,7 +95,7 @@ int main(int argc, char * argv[]) {
     struct game *g1 = malloc(sizeof(struct game *));
     g1->nb_player =10;
     g1->num = 1;
-    g1->labyrinth = NULL;
+    g1->labyrinth = create_labyrinth(10, 10);
     g1->players = joueurs;
 
     joueurs= create();
@@ -91,14 +112,14 @@ int main(int argc, char * argv[]) {
     struct game *g2 = malloc(sizeof(struct game *));
     g2->nb_player =10;
     g2->num = 8;
-    g2->labyrinth = NULL;
+    g2->labyrinth = create_labyrinth(10, 10);
     g2->players = joueurs;
     
     joueurs= create();
     struct game *g3 = malloc(sizeof(struct game *));
     g3->nb_player = 0;
     g3->num = 3;
-    g3->labyrinth = NULL;
+    g3->labyrinth = create_labyrinth(10, 10);
     g3->players = joueurs;
 
     list_game_insertion(games_no_start,g1);
