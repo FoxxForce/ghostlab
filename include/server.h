@@ -12,7 +12,6 @@
 #include <time.h>
 #include <pthread.h>
 #include <errno.h>
-#include "game.h"
 #include "list_game.h"
 #include "send.h"
 

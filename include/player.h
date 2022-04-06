@@ -1,11 +1,14 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-
+typedef struct player player;
 struct player
 {
     char id[9];
     char port[5];
+    char x[4];
+    char y[4];
+    char score[5];
 };
 
 #endif // PLAYER
