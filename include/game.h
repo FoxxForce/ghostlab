@@ -15,6 +15,7 @@ struct game
     labyrinth *labyrinth;
     //Ajouter une liste de joueur
 };
+game create_game(uint8_t num, uint8_t nb_player,player p );
 
 #endif // GAME
 
