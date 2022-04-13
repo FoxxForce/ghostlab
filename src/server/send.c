@@ -206,7 +206,10 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
 	memcpy(reply+position,"***",3);
 	position+=sizeof(char)*3;
 	reply[position]='\0';
-
+    if (send(socket,reply,position,0)==-1){
+            perror("error send");
+            return -1;
+    }
 
     }
     return 0;
