@@ -128,15 +128,8 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
       	return -1;
     }
     //printf("end: %s",end);
-   
-    games=games->next;
-    while(games!=NULL){
-        if (id_game==games->g->num){
-             break;
-        }
-        games=games->next;
-    }
-    if(games==NULL){
+    game* game= get_game(games,id_game);
+    if(game==NULL){
        
        if (send(socket,"UNREG***",8,0)==-1){
             perror("error send");
@@ -160,7 +153,6 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
         memcpy(reply+position, "***", sizeof(char)*3);
         position += sizeof(char)*3;
         reply[position] = '\0';
-        printf("%s",reply);
         if (send(socket,reply,position,0)==-1){
             perror("error send");
             return -1;
@@ -170,4 +162,55 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
     
     return 0;
 }
+
+
+
+int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
+       if(buff[0]!= ' '){
+           	perror("error Protocol");
+      		return -1;   
+   	}
+
+   	char id_game= buff[1];
+        uint8_t id = *(uint8_t*)&id_game;
+
+
+	char end[3]; 
+	strncpy(end,buff+2,3);
+	end[3]='\0';
+	if(strncmp(end, "***",3)!=0){
+		perror("error Protocol");
+      		return -1;
+	}
+        
+        game* game= get_game(games,id_game);
+    	if(game==NULL){
+       
+    	   if (send(socket,"DUNNO***",8,0)==-1){
+            perror("error send");
+            return -1;
+       }
+    }
+    else{
+        
+      	char reply[20];
+ 	int position = 0;
+	memcpy(reply+position,"SIZE! ",6);
+	position+=sizeof(char)*6;
+	memcpy(reply+position,&(game->labyrinth->h),sizeof(uint16_t));
+	position+=sizeof(uint16_t);
+	memcpy(reply+position," ", sizeof(char));
+	position += sizeof(char);
+	memcpy(reply+position,&(game->labyrinth->w),sizeof(uint16_t));
+	position+=sizeof(uint16_t);
+	memcpy(reply+position,"***",3);
+	position+=sizeof(char)*3;
+	reply[position]='\0';
+
+
+    }
+    return 0;
+
+}
+
 
