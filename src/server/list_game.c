@@ -68,7 +68,7 @@ int list_game_suppression(list_game *l, struct game *g)
 
 int list_game_exists(struct list_game *list, struct game *g)
 {
-
+	
     list_game *courant = list->next;
     while (courant != NULL)
     {

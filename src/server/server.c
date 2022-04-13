@@ -30,7 +30,10 @@ void * connexion(void *info){
 
         }
         else if(strncmp(message, "REGIS", 5)==0){
-            
+            if(register_to_aGame(socket_client,games_no_start,message+5)==-1){
+            perror("Regis");
+            return NULL;
+        }
         }
         else if(strncmp(message, "GAME?", 5)==0){
             send_list_game(socket_client, games_no_start);
@@ -40,7 +43,13 @@ void * connexion(void *info){
             memcpy(&m,message+6, sizeof(char));
             game * g = get_game(games_no_start, m);
             send_list_player(socket_client, g, m);
-        }else if(strcmp(message, "START***")==0){
+        }else if(strncmp(message, "SIZE?", 5)==0){
+            if (send_size_labyrinth(socket_client,games_no_start,message+5)==-1){
+            	perror("SIZE?");
+            	return NULL;
+            }
+            
+       }else if(strcmp(message, "START***")==0){
 
         }
         else{
