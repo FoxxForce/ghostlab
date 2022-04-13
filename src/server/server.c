@@ -30,7 +30,10 @@ void * connexion(void *info){
 
         }
         else if(strncmp(message, "REGIS", 5)==0){
-            
+            if(register_to_aGame(socket_client,games_no_start,message+5)==-1){
+            perror("Regis");
+            return NULL;
+        }
         }
         else if(strncmp(message, "GAME?", 5)==0){
             send_list_game(socket_client, games_no_start);
