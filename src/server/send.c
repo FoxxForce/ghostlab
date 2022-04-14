@@ -172,8 +172,8 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
    	}
 
    	char id_game= buff[1];
-        uint8_t id = *(uint8_t*)&id_game;
-
+    uint8_t id = *(uint8_t*)&id_game;
+    printf("%u\n", id);
 
 	char end[3]; 
 	strncpy(end,buff+2,3);
@@ -183,29 +183,31 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
       		return -1;
 	}
         
-        game* game= get_game(games,id_game);
-    	if(game==NULL){
-       
-    	   if (send(socket,"DUNNO***",8,0)==-1){
+    game* game= get_game(games,id_game);
+    if(game==NULL){
+        if (send(socket,"DUNNO***",8,0)==-1){
             perror("error send");
             return -1;
-       }
+        }
     }
     else{
-        
-      	char reply[20];
- 	int position = 0;
-	memcpy(reply+position,"SIZE! ",6);
-	position+=sizeof(char)*6;
-	memcpy(reply+position,&(game->labyrinth->h),sizeof(uint16_t));
-	position+=sizeof(uint16_t);
-	memcpy(reply+position," ", sizeof(char));
-	position += sizeof(char);
-	memcpy(reply+position,&(game->labyrinth->w),sizeof(uint16_t));
-	position+=sizeof(uint16_t);
-	memcpy(reply+position,"***",3);
-	position+=sizeof(char)*3;
-	reply[position]='\0';
+        char reply[20];
+        int position = 0;
+        memcpy(reply+position,"SIZE! ",6);
+        position+=sizeof(char)*6;
+        memcpy(reply+position,&id,sizeof(uint8_t));
+        position+=sizeof(uint8_t);
+        memcpy(reply+position," ", sizeof(char));
+        position += sizeof(char);
+        memcpy(reply+position,&(game->labyrinth->h),sizeof(uint16_t));
+        position+=sizeof(uint16_t);
+        memcpy(reply+position," ", sizeof(char));
+        position += sizeof(char);
+        memcpy(reply+position,&(game->labyrinth->w),sizeof(uint16_t));
+        position+=sizeof(uint16_t);
+        memcpy(reply+position,"***",3);
+        position+=sizeof(char)*3;
+        reply[position]='\0';
     if (send(socket,reply,position,0)==-1){
             perror("error send");
             return -1;

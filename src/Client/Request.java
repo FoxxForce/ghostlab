@@ -109,9 +109,17 @@ public class Request{
     }
 
     public void recvReplySIZE() throws Exception{
-        char[] buf = new char[5];
-        br.read(buf,0,5);
+        char[] buf = new char[16];
+        br.read(buf,0,16);
         String req = new String(buf);
+        if(req.substring(0,5).equals("SIZE!")){
+            byte m = (byte) buf[6];
+            short h = (short) (buf[8] + buf[9]);
+            short w = (short) (buf[11] + buf[12]);
+            System.out.println("Partie " + m + " : " + "hauteur " + h + " largeur " + w);
+        }else if(req.substring(0,8).equals("DUNNO***")){
+            System.out.println("La partie n'existe pas.");
+        }
     }
     public void recvReplyGAME() throws Exception{
         char[] buf = new char[10];

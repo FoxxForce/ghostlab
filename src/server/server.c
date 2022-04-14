@@ -30,9 +30,9 @@ void * connexion(void *info){
         }
         if(strncmp(message, "NEWPL", 5)==0){
            if(create_newGame(socket_client,games_no_start,message+5,compteur)==-1){
-            perror("Newpl");
-            return NULL;
-        }
+                perror("Newpl");
+                return NULL;
+            }
         compteur+=1;
         }  
         else if(strncmp(message, "REGIS", 5)==0){
@@ -140,15 +140,7 @@ int main(int argc, char * argv[]) {
     list_game_insertion(games_no_start,g1);
     list_game_insertion(games_no_start,g2);
     list_game_insertion(games_no_start,g3);
-    list_game_insertion(games_no_start,g1);
-    list_game_insertion(games_no_start,g2);
-    list_game_insertion(games_no_start,g3);
-    list_game_insertion(games_no_start,g1);
-    list_game_insertion(games_no_start,g2);
-    list_game_insertion(games_no_start,g3);
-    list_game_insertion(games_no_start,g1);
-    list_game_insertion(games_no_start,g2);
-    list_game_insertion(games_no_start,g3);
+
     if(argc!=2){
         printf("Veuillez donner un numéro de port en argument\n");
         return -1;
