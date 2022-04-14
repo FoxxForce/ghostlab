@@ -3,6 +3,8 @@
 uint8_t nb_games = 2;
 struct list_game * games_no_start;
 struct list_game * games_start;
+uint8_t compteur=0;
+
 
 void * connexion(void *info){
     char message[1024];
@@ -27,8 +29,12 @@ void * connexion(void *info){
             printf("%s\n", message);
         }
         if(strncmp(message, "NEWPL", 5)==0){
-
+           if(create_newGame(socket_client,games_no_start,message+5,compteur)==-1){
+            perror("Newpl");
+            return NULL;
         }
+        compteur+=1;
+        }  
         else if(strncmp(message, "REGIS", 5)==0){
             if(register_to_aGame(socket_client,games_no_start,message+5)==-1){
             perror("Regis");
