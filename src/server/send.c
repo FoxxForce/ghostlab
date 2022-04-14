@@ -1,6 +1,20 @@
 
 #include "../../include/send.h"
-
+int send_unreg(int socket, int m){
+    char message[10];
+    int position = 0;
+    memcpy(message,"UNREG ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+sizeof(char)*6,&m, sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(message+sizeof(char)*6+sizeof(uint8_t),"***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    if(send(socket, message, position, 0)==-1){
+        perror("error send");
+        return -1;
+    }
+    return 0;
+}
 int send_list_game(int socket, struct  list_game * games){
     uint8_t nb_games = list_game_length(games);
     char message[30*nb_games];
@@ -115,9 +129,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
       perror("error Protocol");
       return -1;
     }
-    
-    char id_game_char=buff[15];
-    uint8_t id_game=*(uint8_t*) &id_game_char ;
+    uint8_t id_game=*(uint8_t*) &buff[15];
     
     /*Vérifier qu'à la fin il y'a bien les 3 étoiles*/
     char end[3]; 
@@ -129,11 +141,11 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
     game* game= get_game(games,id_game);
     
     if(game==NULL){
-       
        if (send(socket,"REGNO***",8,0)==-1){
             perror("error send");
             return -1;
        }
+       return 0;
     }
     else{
         struct player p= create_player(id_player,port_player);
@@ -159,7 +171,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
          
     }
     
-    return 0;
+    return 1;
 }
 
 
@@ -287,7 +299,7 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     echec:
         if (send(socket,"REGNO***",8,0)==-1){
             perror("error send");
-        return -1;
+            return -1;
         }
 
 }

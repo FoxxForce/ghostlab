@@ -51,6 +51,11 @@ public class Request{
         pw.print("START***");
         pw.flush();
     }
+    public void sendRequestUNREG() throws Exception{
+        pw.print("UNREG***");
+        pw.flush();
+    }
+
     public void sendRequestSIZE() throws Exception{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez le numéro de la partie :");
@@ -62,10 +67,7 @@ public class Request{
         os.flush();
     }
 
-    public void sendRequestUNREG() throws Exception{
-        pw.print("UNREG***");
-        pw.flush();
-    }
+
     public void sendRequestGAME() throws Exception{
         pw.print("GAME?***");
         pw.flush();
@@ -118,16 +120,13 @@ public class Request{
         br.read(buf,0,5);
         String req = new String(buf);
     }
-    public void recvReplyUNREG() throws Exception{
-        char[] buf = new char[5];
-        br.read(buf,0,5);
-        String req = new String(buf);
-
-    }
     public void recvReplyNEWPL() throws Exception{
          char[] buf = new char[10];
         br.read(buf,0,10);
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
         if(req.substring(0,5).equals("REGOK")){
             byte m = (byte) buf[6];
             System.out.println("Partie créée ! Vous etes inscrit dans la partie " + m);
@@ -142,11 +141,32 @@ public class Request{
          char[] buf = new char[10];
         br.read(buf,0,10);
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
         if(req.substring(0,5).equals("REGOK")){
             byte m = (byte) buf[6];
             System.out.println("Vous etes inscrit dans la partie " + m);
         }else if(req.substring(0,8).equals("REGNO***")){
-            System.out.println("La partie n'existe pas.");
+            System.out.println("La partie n'existe pas ou vous êtes déjà inscrit dans une partie.");
+        }else{
+            System.out.println("Erreur recvReplyREGIS" + req.substring(0,5));
+        }
+
+    }
+
+    public void recvReplyUNREG() throws Exception{
+        char[] buf = new char[10];
+        br.read(buf,0,10);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.substring(0,5).equals("UNREG")){
+            byte m = (byte) buf[6];
+            System.out.println("Vous avez bien été désinscrit de la partie " + m);
+        }else if(req.substring(0,8).equals("DUNNO***")){
+            System.out.println("Vous êtes inscrit dans aucune partie.");
         }else{
             System.out.println("Erreur recvReplyREGIS" + req.substring(0,5));
         }
@@ -156,6 +176,9 @@ public class Request{
         char[] buf = new char[16];
         br.read(buf,0,16);
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
         if(req.substring(0,5).equals("SIZE!")){
             byte m = (byte) buf[6];
             short h = (short) (buf[8] + buf[9]);

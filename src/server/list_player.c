@@ -72,6 +72,25 @@ int suppression(list_player *l, struct player p)
     return 0;
 }
 
+int delete_player(list_player *l, char *id)
+{
+    list_player *precedant = l;
+    list_player *courant = l->next;
+    while (courant != NULL && strcmp(courant->p.id, id))
+    {
+        precedant = courant;
+        courant = courant->next;
+    }
+    if (courant == NULL)
+    {
+        return -1;
+    }
+
+    precedant->next = courant->next;
+    free(courant);
+    return 0;
+}
+
 int exists(list_player *list, struct player p)
 {
 
