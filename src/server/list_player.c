@@ -43,13 +43,11 @@ int insertion(list_player *list, struct player p)
     {
         return -1;
     }
-
     list_player *elt = malloc(sizeof(list_player));
     strncpy(elt->p.id, p.id, 8);
     elt->p.id[8] = '\0';
     strncpy(elt->p.port, p.port, 4);
     elt->p.port[4] = '\0';
-
     elt->next = list->next;
     list->next = elt;
     return 0;

@@ -85,7 +85,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
     /*Récupérer id du joueur*/ 
     char  id_player[9];
     strncpy(id_player,buff+1,8);
- 
+    id_player[8] = '\0';
     /*Vérifier qu'il n'y a aucun espace dans id_player*/
     if(strchr(id_player, ' ') != NULL)
     {
@@ -101,16 +101,15 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
     
    /*Récupérer le port du joueur*/
     char port_player[5];
-    
     strncpy(port_player,buff+10,4);
-
+    port_player[4] ='\0';
     /*Vérifier qu'il n'y a aucun espace dans port_player*/
     if(strchr(port_player, ' ') != NULL)
     {
        perror("error port_player");
        return -1;
     }
-    
+   
     /*Vérifier qu'il y'a espace entre port joueur et id jeu*/
     if(buff[14]!= ' '){
       perror("error Protocol");
@@ -127,8 +126,8 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
 	perror("error Protocol");
       	return -1;
     }
-    //printf("end: %s",end);
     game* game= get_game(games,id_game);
+    
     if(game==NULL){
        
        if (send(socket,"REGNO***",8,0)==-1){
@@ -138,11 +137,11 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
     }
     else{
         struct player p= create_player(id_player,port_player);
-        if (insertion (games->g->players,p)==-1){
+        if (insertion (game->players,p)==-1){
            perror("insertion player");
            return -1;
         }
-        games->g->nb_player+=1; 
+        game->nb_player+=1; 
         char reply[20];
         int position=0; 
 
@@ -173,7 +172,6 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
 
    	char id_game= buff[1];
     uint8_t id = *(uint8_t*)&id_game;
-    printf("%u\n", id);
 
 	char end[3]; 
 	strncpy(end,buff+2,3);
@@ -230,7 +228,6 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     char  id_player[9];
     strncpy(id_player,buff+1,8);
     id_player[8] = '\0'; 
-    printf("%s\n", id_player);
     /*Vérifier qu'il n'y a aucun espace dans id_player*/
     if(strchr(id_player, ' ') != NULL)
     {
@@ -267,7 +264,6 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     struct player p= create_player(id_player,port_player);
     /*Créer une partie*/
     struct game * g= create_game(compteur,1,p); 
-    printf("%u\n", g->num);
     /*Ajouter la partie à la liste des parties*/
     if (list_game_insertion (games, g)==-1){  
     perror("insertion game");

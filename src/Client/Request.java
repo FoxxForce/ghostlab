@@ -36,6 +36,9 @@ public class Request{
             }else if(req.equals("START")){
                 sendRequestSTART();
                 recvReplySTART();
+            }else if(req.equals("REGIS")){
+                sendRequestREGIS();
+                recvReplyREGIS();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -89,6 +92,24 @@ public class Request{
         pw.print("NEWPL "+id.substring(0,8)+" "+port+"***");
         pw.flush();
     }
+
+    public void sendRequestREGIS() throws Exception{
+        Scanner in = new Scanner(System.in);
+        System.out.println("Entrez un identifiant (8 caractères exactement) :");
+        String id = in.nextLine() +"aaaaaaaa";
+        System.out.println("Entrez un port (4 chiffres) :");
+        String port = in.nextLine();
+        System.out.println("Entrez le numéro de la partie :");
+        byte m = (byte)in.nextInt();
+        
+        String s = "REGIS "+id.substring(0,8)+" "+port+ " " + "m***";
+        System.out.println(s);
+        byte[] message = s.getBytes();
+        message[20] = m;
+        System.out.println(message[20]);
+        os.write(message);
+        os.flush();
+    }
     
     
     public void recvReplySTART() throws Exception{
@@ -110,14 +131,27 @@ public class Request{
         if(req.substring(0,5).equals("REGOK")){
             byte m = (byte) buf[6];
             System.out.println("Partie créée ! Vous etes inscrit dans la partie " + m);
-        }else if(req.substring(0,8).equals("DUNNO***")){
+        }else if(req.substring(0,8).equals("REGNO***")){
+            System.out.println("La partie n'a pas pu être créée");
+        }else{
+             System.out.println("Erreur recvReplyNEWPL" + req.substring(0,5));
+        }
+    }
+
+    public void recvReplyREGIS() throws Exception{
+         char[] buf = new char[10];
+        br.read(buf,0,10);
+        String req = new String(buf);
+        if(req.substring(0,5).equals("REGOK")){
+            byte m = (byte) buf[6];
+            System.out.println("Vous etes inscrit dans la partie " + m);
+        }else if(req.substring(0,8).equals("REGNO***")){
             System.out.println("La partie n'existe pas.");
         }else{
-             System.out.println("Erreur recvReplySIZE!" + req.substring(0,5));
+            System.out.println("Erreur recvReplyREGIS" + req.substring(0,5));
         }
 
     }
-
     public void recvReplySIZE() throws Exception{
         char[] buf = new char[16];
         br.read(buf,0,16);
