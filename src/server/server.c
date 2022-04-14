@@ -3,7 +3,7 @@
 uint8_t nb_games = 2;
 struct list_game * games_no_start;
 struct list_game * games_start;
-uint8_t compteur=0;
+uint8_t compteur=1;
 
 
 void * connexion(void *info){

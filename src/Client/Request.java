@@ -82,12 +82,14 @@ public class Request{
     public void sendRequestNEWPL() throws Exception{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez un identifiant (8 caractères exactement) :");
-        String id = in.nextLine();
+        String id = in.nextLine() +"aaaaaaaa";
         System.out.println("Entrez un port (4 chiffres) :");
         String port = in.nextLine();
-        pw.print("NEWPL "+id+" "+port+"***");
+        System.out.print(id.substring(0,8));
+        pw.print("NEWPL "+id.substring(0,8)+" "+port+"***");
         pw.flush();
     }
+    
     
     public void recvReplySTART() throws Exception{
         System.out.println("En attente que la partie commence");
@@ -102,9 +104,17 @@ public class Request{
 
     }
     public void recvReplyNEWPL() throws Exception{
-        char[] buf = new char[5];
-        br.read(buf,0,5);
+         char[] buf = new char[10];
+        br.read(buf,0,10);
         String req = new String(buf);
+        if(req.substring(0,5).equals("REGOK")){
+            byte m = (byte) buf[6];
+            System.out.println("Partie créée ! Vous etes inscrit dans la partie " + m);
+        }else if(req.substring(0,8).equals("DUNNO***")){
+            System.out.println("La partie n'existe pas.");
+        }else{
+             System.out.println("Erreur recvReplySIZE!" + req.substring(0,5));
+        }
 
     }
 
@@ -119,6 +129,8 @@ public class Request{
             System.out.println("Partie " + m + " : " + "hauteur " + h + " largeur " + w);
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("La partie n'existe pas.");
+        }else{
+             System.out.println("Erreur recvReplySIZE!" + req.substring(0,5));
         }
     }
     public void recvReplyGAME() throws Exception{

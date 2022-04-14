@@ -187,6 +187,7 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
     if(game==NULL){
         if (send(socket,"DUNNO***",8,0)==-1){
             perror("error send");
+            close(socket);
             return -1;
         }
     }
@@ -210,6 +211,7 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
         reply[position]='\0';
     if (send(socket,reply,position,0)==-1){
             perror("error send");
+            close(socket);
             return -1;
     }
 
@@ -227,7 +229,8 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     /*Récupérer id du joueur*/ 
     char  id_player[9];
     strncpy(id_player,buff+1,8);
- 
+    id_player[8] = '\0'; 
+    printf("%s\n", id_player);
     /*Vérifier qu'il n'y a aucun espace dans id_player*/
     if(strchr(id_player, ' ') != NULL)
     {
@@ -245,51 +248,50 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     char port_player[5];
     
     strncpy(port_player,buff+10,4);
-
+    port_player[4]='\0';
     /*Vérifier qu'il n'y a aucun espace dans port_player*/
     if(strchr(port_player, ' ') != NULL)
     {
        perror("error port_player");
        goto echec;
     }
-    
-    char end[3]; 
+    char end[4]; 
     strncpy(end,buff+14,3);
     end[3]='\0';
     if(strncmp(end, "***",3)!=0){
-    perror("error Protocol");
-    return -1;
+        perror("error Protocol");
+        return -1;
     }
    
     /*Créer un joueur*/
     struct player p= create_player(id_player,port_player);
     /*Créer une partie*/
-      game g= create_game(compteur,1,p); 
-        /*Ajouter la partie à la liste des parties*/
-     if (list_game_insertion (games,&g)==-1){  
-        perror("insertion game");
+    struct game * g= create_game(compteur,1,p); 
+    printf("%u\n", g->num);
+    /*Ajouter la partie à la liste des parties*/
+    if (list_game_insertion (games, g)==-1){  
+    perror("insertion game");
+    return -1;
+    }
+    /*Envoyer le message de réponse*/
+    char reply[20];
+    int position=0;
+    memcpy(reply+position,"REGOK ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(reply+position, &(compteur), sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(reply+position, "***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    reply[position] = '\0';
+    if (send(socket,reply,position,0)==-1){
+        perror("error send");
         return -1;
-     }
-        /*Envoyer le message de réponse*/
-        char reply[20];
-        int position=0;
-        memcpy(reply+position,"REGOK ", sizeof(char)*6);
-        position += sizeof(char)*6;
-        memcpy(reply+position, &(compteur), sizeof(uint8_t));
-        position += sizeof(uint8_t);
-        memcpy(reply+position, "***", sizeof(char)*3);
-        position += sizeof(char)*3;
-        reply[position] = '\0';
-        if (send(socket,reply,position,0)==-1){
+    }
+    return 0;
+    echec:
+        if (send(socket,"REGNO***",8,0)==-1){
             perror("error send");
-            return -1;
+        return -1;
         }
-        return 0;
-        
-      echec:
-         if (send(socket,"REGNO***",8,0)==-1){
-             perror("error send");
-            return -1;
-         }
 
 }
