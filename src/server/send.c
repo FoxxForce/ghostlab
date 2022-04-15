@@ -1,6 +1,20 @@
 
 #include "../../include/send.h"
-
+int send_unreg(int socket, int m){
+    char message[10];
+    int position = 0;
+    memcpy(message,"UNREG ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+sizeof(char)*6,&m, sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(message+sizeof(char)*6+sizeof(uint8_t),"***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    if(send(socket, message, position, 0)==-1){
+        perror("error send");
+        return -1;
+    }
+    return 0;
+}
 int send_list_game(int socket, struct  list_game * games){
     uint8_t nb_games = list_game_length(games);
     char message[30*nb_games];
@@ -85,7 +99,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
     /*Récupérer id du joueur*/ 
     char  id_player[9];
     strncpy(id_player,buff+1,8);
- 
+    id_player[8] = '\0';
     /*Vérifier qu'il n'y a aucun espace dans id_player*/
     if(strchr(id_player, ' ') != NULL)
     {
@@ -101,24 +115,21 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
     
    /*Récupérer le port du joueur*/
     char port_player[5];
-    
     strncpy(port_player,buff+10,4);
-
+    port_player[4] ='\0';
     /*Vérifier qu'il n'y a aucun espace dans port_player*/
     if(strchr(port_player, ' ') != NULL)
     {
        perror("error port_player");
        return -1;
     }
-    
+   
     /*Vérifier qu'il y'a espace entre port joueur et id jeu*/
     if(buff[14]!= ' '){
       perror("error Protocol");
       return -1;
     }
-    
-    char id_game_char=buff[15];
-    uint8_t id_game=*(uint8_t*) &id_game_char ;
+    uint8_t id_game=*(uint8_t*) &buff[15];
     
     /*Vérifier qu'à la fin il y'a bien les 3 étoiles*/
     char end[3]; 
@@ -127,22 +138,22 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
 	perror("error Protocol");
       	return -1;
     }
-    //printf("end: %s",end);
     game* game= get_game(games,id_game);
+    
     if(game==NULL){
-       
        if (send(socket,"REGNO***",8,0)==-1){
             perror("error send");
             return -1;
        }
+       return 0;
     }
     else{
         struct player p= create_player(id_player,port_player);
-        if (insertion (games->g->players,p)==-1){
+        if (insertion (game->players,p)==-1){
            perror("insertion player");
            return -1;
         }
-        games->g->nb_player+=1; 
+        game->nb_player+=1; 
         char reply[20];
         int position=0; 
 
@@ -160,7 +171,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
          
     }
     
-    return 0;
+    return 1;
 }
 
 
@@ -172,8 +183,7 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
    	}
 
    	char id_game= buff[1];
-        uint8_t id = *(uint8_t*)&id_game;
-
+    uint8_t id = *(uint8_t*)&id_game;
 
 	char end[3]; 
 	strncpy(end,buff+2,3);
@@ -183,31 +193,35 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
       		return -1;
 	}
         
-        game* game= get_game(games,id_game);
-    	if(game==NULL){
-       
-    	   if (send(socket,"DUNNO***",8,0)==-1){
+    game* game= get_game(games,id_game);
+    if(game==NULL){
+        if (send(socket,"DUNNO***",8,0)==-1){
             perror("error send");
+            close(socket);
             return -1;
-       }
+        }
     }
     else{
-        
-      	char reply[20];
- 	int position = 0;
-	memcpy(reply+position,"SIZE! ",6);
-	position+=sizeof(char)*6;
-	memcpy(reply+position,&(game->labyrinth->h),sizeof(uint16_t));
-	position+=sizeof(uint16_t);
-	memcpy(reply+position," ", sizeof(char));
-	position += sizeof(char);
-	memcpy(reply+position,&(game->labyrinth->w),sizeof(uint16_t));
-	position+=sizeof(uint16_t);
-	memcpy(reply+position,"***",3);
-	position+=sizeof(char)*3;
-	reply[position]='\0';
+        char reply[20];
+        int position = 0;
+        memcpy(reply+position,"SIZE! ",6);
+        position+=sizeof(char)*6;
+        memcpy(reply+position,&id,sizeof(uint8_t));
+        position+=sizeof(uint8_t);
+        memcpy(reply+position," ", sizeof(char));
+        position += sizeof(char);
+        memcpy(reply+position,&(game->labyrinth->h),sizeof(uint16_t));
+        position+=sizeof(uint16_t);
+        memcpy(reply+position," ", sizeof(char));
+        position += sizeof(char);
+        memcpy(reply+position,&(game->labyrinth->w),sizeof(uint16_t));
+        position+=sizeof(uint16_t);
+        memcpy(reply+position,"***",3);
+        position+=sizeof(char)*3;
+        reply[position]='\0';
     if (send(socket,reply,position,0)==-1){
             perror("error send");
+            close(socket);
             return -1;
     }
 
@@ -225,7 +239,7 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     /*Récupérer id du joueur*/ 
     char  id_player[9];
     strncpy(id_player,buff+1,8);
- 
+    id_player[8] = '\0'; 
     /*Vérifier qu'il n'y a aucun espace dans id_player*/
     if(strchr(id_player, ' ') != NULL)
     {
@@ -243,51 +257,49 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     char port_player[5];
     
     strncpy(port_player,buff+10,4);
-
+    port_player[4]='\0';
     /*Vérifier qu'il n'y a aucun espace dans port_player*/
     if(strchr(port_player, ' ') != NULL)
     {
        perror("error port_player");
        goto echec;
     }
-    
-    char end[3]; 
+    char end[4]; 
     strncpy(end,buff+14,3);
     end[3]='\0';
     if(strncmp(end, "***",3)!=0){
-    perror("error Protocol");
-    return -1;
+        perror("error Protocol");
+        return -1;
     }
    
     /*Créer un joueur*/
     struct player p= create_player(id_player,port_player);
     /*Créer une partie*/
-      game g= create_game(compteur,1,p); 
-        /*Ajouter la partie à la liste des parties*/
-     if (list_game_insertion (games,&g)==-1){  
-        perror("insertion game");
+    struct game * g= create_game(compteur,1,p); 
+    /*Ajouter la partie à la liste des parties*/
+    if (list_game_insertion (games, g)==-1){  
+    perror("insertion game");
+    return -1;
+    }
+    /*Envoyer le message de réponse*/
+    char reply[20];
+    int position=0;
+    memcpy(reply+position,"REGOK ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(reply+position, &(compteur), sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(reply+position, "***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    reply[position] = '\0';
+    if (send(socket,reply,position,0)==-1){
+        perror("error send");
         return -1;
-     }
-        /*Envoyer le message de réponse*/
-        char reply[20];
-        int position=0;
-        memcpy(reply+position,"REGOK ", sizeof(char)*6);
-        position += sizeof(char)*6;
-        memcpy(reply+position, &(compteur), sizeof(uint8_t));
-        position += sizeof(uint8_t);
-        memcpy(reply+position, "***", sizeof(char)*3);
-        position += sizeof(char)*3;
-        reply[position] = '\0';
-        if (send(socket,reply,position,0)==-1){
+    }
+    return 0;
+    echec:
+        if (send(socket,"REGNO***",8,0)==-1){
             perror("error send");
             return -1;
         }
-        return 0;
-        
-      echec:
-         if (send(socket,"REGNO***",8,0)==-1){
-             perror("error send");
-            return -1;
-         }
 
 }

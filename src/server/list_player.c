@@ -43,13 +43,11 @@ int insertion(list_player *list, struct player p)
     {
         return -1;
     }
-
     list_player *elt = malloc(sizeof(list_player));
     strncpy(elt->p.id, p.id, 8);
     elt->p.id[8] = '\0';
     strncpy(elt->p.port, p.port, 4);
     elt->p.port[4] = '\0';
-
     elt->next = list->next;
     list->next = elt;
     return 0;
@@ -60,6 +58,25 @@ int suppression(list_player *l, struct player p)
     list_player *precedant = l;
     list_player *courant = l->next;
     while (courant != NULL && strcmp(courant->p.id, p.id) && strcmp(courant->p.port, p.port))
+    {
+        precedant = courant;
+        courant = courant->next;
+    }
+    if (courant == NULL)
+    {
+        return -1;
+    }
+
+    precedant->next = courant->next;
+    free(courant);
+    return 0;
+}
+
+int delete_player(list_player *l, char *id)
+{
+    list_player *precedant = l;
+    list_player *courant = l->next;
+    while (courant != NULL && strcmp(courant->p.id, id))
     {
         precedant = courant;
         courant = courant->next;

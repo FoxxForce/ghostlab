@@ -42,6 +42,7 @@ void list_print(list_player *list);
 /**Libère la mémoire alloué par l**/
 void list_destroy(list_player *l);
 
+int delete_player(list_player *l, char *id);
 
 
 

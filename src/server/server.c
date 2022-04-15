@@ -1,15 +1,17 @@
 #include "../../include/server.h"
 
-uint8_t nb_games = 2;
+uint8_t nb_games = 10;
 struct list_game * games_no_start;
 struct list_game * games_start;
-uint8_t compteur=0;
 
 
 void * connexion(void *info){
     char message[1024];
-    message[0] ='a';
-    message[1]='\n';
+   // message[0] ='a';
+   // message[1]='\n';
+    uint8_t registered = 0;
+    char  id_player[9];
+    id_player[1] = '\0';
     int socket_client;
     memcpy(&socket_client, info, sizeof(int));
     free(info);
@@ -19,6 +21,7 @@ void * connexion(void *info){
     }
 
     while(strcmp(message, "START***")){
+        printf("%u %s\n", registered, id_player);
         int recu = recv(socket_client, message, 50, 0);
         if(recu<=0){
             perror("error recv");
@@ -29,17 +32,41 @@ void * connexion(void *info){
             printf("%s\n", message);
         }
         if(strncmp(message, "NEWPL", 5)==0){
-           if(create_newGame(socket_client,games_no_start,message+5,compteur)==-1){
-            perror("Newpl");
-            return NULL;
-        }
-        compteur+=1;
+            if(registered!=0){
+                if (send(socket_client,"REGNO***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+                continue;
+            }
+            else if(create_newGame(socket_client,games_no_start,message+5,nb_games)==-1){
+                perror("NEWPL");
+                return NULL;
+            }
+            registered = nb_games;
+            strncpy(id_player,message+6,8);
+            id_player[8] = '\0';
+            nb_games+=1;
         }  
         else if(strncmp(message, "REGIS", 5)==0){
-            if(register_to_aGame(socket_client,games_no_start,message+5)==-1){
-            perror("Regis");
-            return NULL;
-        }
+            if(registered!=0){
+                if (send(socket_client,"REGNO***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+                continue;
+            }
+            int exist = register_to_aGame(socket_client,games_no_start,message+5);
+            if(exist==-1){
+                perror("REGIS");
+                return NULL;
+            }
+            if(exist==1){
+                registered=*(uint8_t*) &message[20];
+                strncpy(id_player,message+6,8);
+                id_player[8] = '\0';
+                nb_games+=1;
+            }
         }
         else if(strncmp(message, "GAME?", 5)==0){
             send_list_game(socket_client, games_no_start);
@@ -49,14 +76,36 @@ void * connexion(void *info){
             memcpy(&m,message+6, sizeof(char));
             game * g = get_game(games_no_start, m);
             send_list_player(socket_client, g, m);
-        }else if(strncmp(message, "SIZE?", 5)==0){
+        }
+        else if(strncmp(message, "SIZE?", 5)==0){
             if (send_size_labyrinth(socket_client,games_no_start,message+5)==-1){
             	perror("SIZE?");
             	return NULL;
             }
             
-       }else if(strcmp(message, "START***")==0){
-
+        }
+        else if(strcmp(message, "UNREG***")==0){
+            if(registered==0){
+                if (send(socket_client,"DUNNO***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else{
+                game * g = get_game(games_no_start, registered);
+                if(delete_player(g->players, id_player)==-1){
+                    if(send(socket_client,"DUNNO***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                    continue;
+                }
+                g->nb_player -= 1;
+                if(send_unreg(socket_client, registered)==-1){
+                    perror("UNREG");
+                    return NULL;
+                }
+                registered = 0;
+            }
         }
         else{
             printf("Message reçu non conforme : %s\n", message);
@@ -140,15 +189,7 @@ int main(int argc, char * argv[]) {
     list_game_insertion(games_no_start,g1);
     list_game_insertion(games_no_start,g2);
     list_game_insertion(games_no_start,g3);
-    list_game_insertion(games_no_start,g1);
-    list_game_insertion(games_no_start,g2);
-    list_game_insertion(games_no_start,g3);
-    list_game_insertion(games_no_start,g1);
-    list_game_insertion(games_no_start,g2);
-    list_game_insertion(games_no_start,g3);
-    list_game_insertion(games_no_start,g1);
-    list_game_insertion(games_no_start,g2);
-    list_game_insertion(games_no_start,g3);
+
     if(argc!=2){
         printf("Veuillez donner un numéro de port en argument\n");
         return -1;
