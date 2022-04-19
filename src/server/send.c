@@ -230,7 +230,7 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
 
 }
 
-int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur){
+int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur, char *ip, char *port){
     
     if(buff[0]!= ' '){
         perror("error Protocol");
@@ -275,12 +275,13 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     /*Créer un joueur*/
     struct player p= create_player(id_player,port_player);
     /*Créer une partie*/
-    struct game * g= create_game(compteur,1,p); 
+    struct game * g= create_game(compteur, p, ip, port); 
     /*Ajouter la partie à la liste des parties*/
     if (list_game_insertion (games, g)==-1){  
     perror("insertion game");
     return -1;
     }
+    printf("%s %s\n", g->ip, g->port);
     /*Envoyer le message de réponse*/
     char reply[20];
     int position=0;

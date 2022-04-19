@@ -13,9 +13,10 @@ struct game
     uint8_t nb_player;
     list_player *players;
     labyrinth *labyrinth;
+    char ip[16];
+    char port[5];
     //Ajouter une liste de joueur
 };
-struct game * create_game(uint8_t num, uint8_t nb_player,player p );
-
+struct game * create_game(uint8_t num, player p, char *ip, char * port );
 #endif // GAME
 

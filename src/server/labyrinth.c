@@ -1,12 +1,21 @@
 #include "../../include/labyrinth.h"
 
 labyrinth * create_labyrinth(uint16_t h, u_int16_t w){
-    labyrinth * labyrinth = malloc(sizeof(labyrinth));
+    struct labyrinth * labyrinth = malloc(sizeof(* labyrinth));
+    if(labyrinth==NULL){
+        return NULL;
+    } 
     labyrinth->h = h;
     labyrinth->w = w;
     labyrinth->laby = malloc(sizeof(char *)*h);
+    if(labyrinth->laby==NULL){
+        return NULL;
+    } 
     for(int i=0; i<h; i++){
         labyrinth->laby[i] =malloc(sizeof(char)*w);
+        if(labyrinth->laby[i]==NULL){
+        return NULL;
+    } 
         for(int j=0; j<w; j++){
             labyrinth->laby[i][j] = '0';
         }

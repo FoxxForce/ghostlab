@@ -3,11 +3,18 @@
 #include <string.h>
 #include "../../include/game.h"
 
-struct game * create_game(uint8_t num, uint8_t nb_player,player p ){
+struct game * create_game(uint8_t num, player p, char *ip, char * port ){
 
-    struct game *g = malloc(sizeof(struct game *));
+    struct game *g = malloc(sizeof(* g));
+    if(g==NULL){
+        return NULL;
+    }
     g->num = num;
-    g->nb_player = nb_player;
+    g->nb_player = 1;
+    strncpy(g->ip, ip, 15);
+    g->ip[15] ='\0';
+    strncpy(g->port, port, 4);
+    g->port[4] = '\0';
     g->players = create();
     if(insertion(g->players,p) == -1){
         exit(EXIT_FAILURE);

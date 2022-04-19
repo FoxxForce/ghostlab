@@ -19,7 +19,7 @@ int send_list_game(int socket, struct  list_game * game);
 int send_list_player(int socket, struct game * game, uint8_t m);
 int register_to_aGame(int socket,struct list_game *games,char buff[50]);
 int send_size_labyrinth(int socket,struct list_game *games,char buff[50]);
-int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur);
+int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur, char *ip, char *port);
 int send_unreg(int socket, int m);
 
 
