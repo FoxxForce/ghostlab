@@ -8,9 +8,8 @@ typedef struct list_player list_player;
 
 struct list_player
 {
-    struct player p;
+    struct player * p;
     list_player *next;
-
 };
 
 
@@ -25,16 +24,16 @@ int list_isempty(list_player *l);
 
 /**Insère le joueur p si l'insertion se passe bien renvoie 0
  * sinon -1**/
-int insertion(list_player *list,struct player p);
+int insertion(list_player *list,struct player * p);
 
 
 /**Supprime le joueur p si la suppression se passe bien renvoie 0
  * sinon -1**/
-int suppression (list_player *list,struct player p);
+int suppression (list_player *list,struct player * p);
 
 /**La fonction renvoie 1 si le joueur p est déjà dans la list list
  * sinon 0**/
-int exists(list_player *list,struct player p);
+int exists(list_player *list,struct player * p);
 
 /**Affiche le contenu de la liste list**/
 void list_print(list_player *list);
@@ -44,6 +43,7 @@ void list_destroy(list_player *l);
 
 int delete_player(list_player *l, char *id);
 
+player * get_player(list_player *l, char *id);
 
 
 #endif //LIST_PLAYER

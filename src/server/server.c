@@ -23,7 +23,7 @@ void * connexion(void *info){
         return NULL;
     }
 
-    while(strcmp(message, "START***")){
+    while(strcmp(message, "START***") || registered==0){
         printf("%u %s\n", registered, id_player);
         int recu = recv(socket_client, message, 50, 0);
         if(recu<=0){
@@ -111,12 +111,17 @@ void * connexion(void *info){
                 registered = 0;
             }
         }
+        else if(strcmp(message, "START***")){
+
+        }
         else{
             printf("Message reçu non conforme : %s\n", message);
             close(socket_client);
             return NULL;
         }
     }
+    game * game_play = get_game(games_no_start, registered);
+    player * player = get_player(game_play->players, id_player);
     printf("Start!\n");
     while(1){  
     }
@@ -153,13 +158,9 @@ int main(int argc, char * argv[]) {
     games_start = create_list_game();
     list_player* joueurs= create();
     for(int i=0; i<10; i++){
-        struct player p;
         char op[9];
         sprintf(op, "Joueur0%d", i);
-        strncpy(p.id,op,8);
-        p.id[8]='\0';
-        strncpy(p.port,"7896",4);
-        p.port[4]='\0';
+        struct player * p = create_player(op, "1234");
         insertion(joueurs,p);
     }
     struct game *g1 = malloc(sizeof(* g1));
@@ -173,13 +174,9 @@ int main(int argc, char * argv[]) {
 
     joueurs= create();
     for(int i=0; i<10; i++){
-        struct player p;
         char op[9];
         sprintf(op, "Joueur-%d", i);
-        strncpy(p.id,op,8);
-        p.id[8]='\0';
-        strncpy(p.port,"7896",4);
-        p.port[4]='\0';
+        struct player * p = create_player(op, "1234");
         insertion(joueurs,p);
     }
     struct game *g2 = malloc(sizeof(* g2));

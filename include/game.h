@@ -17,6 +17,6 @@ struct game
     char port[5];
     //Ajouter une liste de joueur
 };
-struct game * create_game(uint8_t num, player p, char *ip, char * port );
+struct game * create_game(uint8_t num, player * p, char *ip, char * port );
 #endif // GAME
 

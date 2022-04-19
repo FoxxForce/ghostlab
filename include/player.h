@@ -11,8 +11,9 @@ struct player
     char x[4];
     char y[4];
     char score[5];
+    int ready;
 };
 
-player create_player(char id[9],char port [5]);
+player * create_player(char id[9],char port [5]);
 
 #endif // PLAYER

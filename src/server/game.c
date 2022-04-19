@@ -3,7 +3,7 @@
 #include <string.h>
 #include "../../include/game.h"
 
-struct game * create_game(uint8_t num, player p, char *ip, char * port ){
+struct game * create_game(uint8_t num, player * p, char *ip, char * port ){
 
     struct game *g = malloc(sizeof(* g));
     if(g==NULL){

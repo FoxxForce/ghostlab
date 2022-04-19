@@ -72,7 +72,7 @@ int send_list_player(int socket, struct game * game, uint8_t m){
     for(int i=0; i<game->nb_player; i++){
         memcpy(message+position,"PLAYR ", sizeof(char)*6);
         position += sizeof(char)*6;
-        memcpy(message+position, players->p.id, sizeof(char)*8);
+        memcpy(message+position, players->p->id, sizeof(char)*8);
         position += sizeof(char)*8;
         memcpy(message+position, "***", sizeof(char)*3);
         position += sizeof(char)*3;
@@ -148,7 +148,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
        return 0;
     }
     else{
-        struct player p= create_player(id_player,port_player);
+        struct player * p= create_player(id_player,port_player);
         if (insertion (game->players,p)==-1){
            perror("insertion player");
            return -1;
@@ -273,7 +273,7 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     }
    
     /*Créer un joueur*/
-    struct player p= create_player(id_player,port_player);
+    struct player * p= create_player(id_player,port_player);
     /*Créer une partie*/
     struct game * g= create_game(compteur, p, ip, port); 
     /*Ajouter la partie à la liste des parties*/
