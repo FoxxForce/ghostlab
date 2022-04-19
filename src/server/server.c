@@ -128,11 +128,12 @@ void * connexion(void *info){
          printf("aaz!\n");
         write(game_play->pipes[1],"",1);
     }else{
-        printf("aaz!\n");
-        struct pollfd poll_fds[1];
-        poll_fds[0].fd = game_play->pipes[1];
-        poll_fds[0].events = POLLIN;
-        poll(poll_fds, 1, 15000);
+        while(!ready(game_play->players)){
+            struct pollfd poll_fds[1];
+            poll_fds[0].fd = game_play->pipes[1];
+            poll_fds[0].events = POLLIN;
+            poll(poll_fds, 1, 15000);
+        }
     }
     printf("ready!\n");
     send_welco(socket_client, game_play);
