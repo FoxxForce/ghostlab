@@ -136,13 +136,18 @@ void * connexion(void *info){
     }
     printf("ready!\n");
     send_welco(socket_client, game_play);
+    int recu = recv(socket_client, message, 50, 0);
+    if(recu<=0){
+        perror("error recv");
+        return NULL;
+    }
     return NULL;
 }
 
 
 
 int main(int argc, char * argv[]) {
-   /* struct labyrinth * labyrinth = create_labyrinth(10, 10);
+   /* struct labyrinth * labyrinth = create_labyrinth(10, 10, 10);
     printf("1\n");
     put_ghost(labyrinth, 5);
     printf("2\n");
@@ -180,7 +185,7 @@ int main(int argc, char * argv[]) {
     }
     g1->nb_player =10;
     g1->num = 1;
-    g1->labyrinth = create_labyrinth(10, 10);
+    g1->labyrinth = create_labyrinth(10, 10, 5);
     g1->players = joueurs;
 
     joueurs= create();
@@ -196,14 +201,14 @@ int main(int argc, char * argv[]) {
     }
     g2->nb_player =10;
     g2->num = 8;
-    g2->labyrinth = create_labyrinth(10, 10);
+    g2->labyrinth = create_labyrinth(10, 10, 5);
     g2->players = joueurs;
     
     joueurs= create();
     struct game *g3 = malloc(sizeof(* g3));
     g3->nb_player = 0;
     g3->num = 3;
-    g3->labyrinth = create_labyrinth(10, 10);
+    g3->labyrinth = create_labyrinth(10, 10, 5);
     g3->players = joueurs;
 
     list_game_insertion(games_no_start,g1);

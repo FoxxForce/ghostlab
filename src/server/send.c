@@ -305,7 +305,7 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
 
 }
 
-send_welco(int socket, game * game){
+int send_welco(int socket, game * game){
     char message[40];
     int position = 0;
     memcpy(message+position,"WELCO ", sizeof(char)*6);
@@ -314,12 +314,18 @@ send_welco(int socket, game * game){
     position += sizeof(uint8_t);
     memcpy(message+position," ", sizeof(char));
     position += sizeof(char);
-    memcpy(message+position,&game->labyrinth->h, sizeof(uint16_t));
-    position += sizeof(uint32_t);
+    uint16_t h = htons(game->labyrinth->h);
+    memcpy(message+position,&h, sizeof(uint16_t));
+    position += sizeof(uint16_t);
     memcpy(message+position," ", sizeof(char));
     position += sizeof(char);
-    memcpy(message+position,&game->labyrinth->w, sizeof(uint16_t));
-    position += sizeof(uint32_t);
+    uint16_t w = htons(game->labyrinth->w);
+    memcpy(message+position,&w, sizeof(uint16_t));
+    position += sizeof(uint16_t);
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position,&game->labyrinth->nb_ghosts, sizeof(uint8_t));
+    position += sizeof(uint8_t);
     memcpy(message+position," ", sizeof(char));
     position += sizeof(char);
     memcpy(message+position,game->ip, sizeof(char)*15);
@@ -328,6 +334,8 @@ send_welco(int socket, game * game){
     position += sizeof(char);
     memcpy(message+position,game->port, sizeof(char)*4);
     position += sizeof(char)*4;
+    memcpy(message+position,"***", sizeof(char)*3);
+    position += sizeof(char)*3;
     if (send(socket,message,position,0)==-1){
         perror("error send");
         return -1;
