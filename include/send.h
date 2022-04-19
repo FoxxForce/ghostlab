@@ -21,6 +21,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]);
 int send_size_labyrinth(int socket,struct list_game *games,char buff[50]);
 int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur, char *ip, char *port);
 int send_unreg(int socket, int m);
+int end_welco(int socket, game * game);
 
 
 #endif //SEND

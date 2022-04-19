@@ -111,7 +111,7 @@ void * connexion(void *info){
                 registered = 0;
             }
         }
-        else if(strcmp(message, "START***")){
+        else if(strcmp(message, "START***")==0){
 
         }
         else{
@@ -122,9 +122,20 @@ void * connexion(void *info){
     }
     game * game_play = get_game(games_no_start, registered);
     player * player = get_player(game_play->players, id_player);
+    player->ready = 1;
     printf("Start!\n");
-    while(1){  
+    if(ready(game_play->players)){
+         printf("aaz!\n");
+        write(game_play->pipes[1],"",1);
+    }else{
+        printf("aaz!\n");
+        struct pollfd poll_fds[1];
+        poll_fds[0].fd = game_play->pipes[1];
+        poll_fds[0].events = POLLIN;
+        poll(poll_fds, 1, 15000);
     }
+    printf("ready!\n");
+    send_welco(socket_client, game_play);
     return NULL;
 }
 

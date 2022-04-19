@@ -16,6 +16,7 @@ struct game * create_game(uint8_t num, player * p, char *ip, char * port ){
     strncpy(g->port, port, 4);
     g->port[4] = '\0';
     g->players = create();
+    pipe(g->pipes);
     if(insertion(g->players,p) == -1){
         exit(EXIT_FAILURE);
     }

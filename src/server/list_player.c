@@ -137,6 +137,19 @@ void list_destroy(list_player *l)
     return;
 }
 
+int ready(list_player *l)
+{
+    list_player *courant = l->next;
+    while (courant != NULL)
+    {
+        if(courant->p->ready==0){
+            return 0;
+        }
+        courant = courant->next;
+    }
+
+    return 1;
+}
 
 
 
