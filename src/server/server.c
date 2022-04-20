@@ -3,14 +3,17 @@
 uint8_t nb_games = 10;
 struct list_game * games_no_start;
 struct list_game * games_start;
-
+char port[5];
+struct in_addr ip_multicast;
+//valgrind --leak-check=full --log-file="valgrind.log" ./server 2717
 
 void * connexion(void *info){
     char message[1024];
-   // message[0] ='a';
-   // message[1]='\n';
+    message[0] ='a';
+    message[1]='\0';
     uint8_t registered = 0;
     char  id_player[9];
+    id_player[0] = 'a';
     id_player[1] = '\0';
     int socket_client;
     memcpy(&socket_client, info, sizeof(int));
@@ -20,7 +23,7 @@ void * connexion(void *info){
         return NULL;
     }
 
-    while(strcmp(message, "START***")){
+    while(strcmp(message, "START***") || registered==0){
         printf("%u %s\n", registered, id_player);
         int recu = recv(socket_client, message, 50, 0);
         if(recu<=0){
@@ -39,10 +42,11 @@ void * connexion(void *info){
                 }
                 continue;
             }
-            else if(create_newGame(socket_client,games_no_start,message+5,nb_games)==-1){
+            else if(create_newGame(socket_client,games_no_start,message+5,nb_games, inet_ntoa(ip_multicast), port)==-1){
                 perror("NEWPL");
                 return NULL;
             }
+            ip_multicast.s_addr = htonl(ntohl(ip_multicast.s_addr) + 1);
             registered = nb_games;
             strncpy(id_player,message+6,8);
             id_player[8] = '\0';
@@ -107,14 +111,36 @@ void * connexion(void *info){
                 registered = 0;
             }
         }
+        else if(strcmp(message, "START***")==0){
+
+        }
         else{
             printf("Message reçu non conforme : %s\n", message);
             close(socket_client);
             return NULL;
         }
     }
+    game * game_play = get_game(games_no_start, registered);
+    player * player = get_player(game_play->players, id_player);
+    player->ready = 1;
     printf("Start!\n");
-    while(1){  
+    if(ready(game_play->players)){
+         printf("aaz!\n");
+        write(game_play->pipes[1],"",1);
+    }else{
+        while(!ready(game_play->players)){
+            struct pollfd poll_fds[1];
+            poll_fds[0].fd = game_play->pipes[1];
+            poll_fds[0].events = POLLIN;
+            poll(poll_fds, 1, 15000);
+        }
+    }
+    printf("ready!\n");
+    send_welco(socket_client, game_play);
+    int recu = recv(socket_client, message, 50, 0);
+    if(recu<=0){
+        perror("error recv");
+        return NULL;
     }
     return NULL;
 }
@@ -122,7 +148,7 @@ void * connexion(void *info){
 
 
 int main(int argc, char * argv[]) {
-   /* struct labyrinth * labyrinth = create_labyrinth(10, 10);
+   /* struct labyrinth * labyrinth = create_labyrinth(10, 10, 10);
     printf("1\n");
     put_ghost(labyrinth, 5);
     printf("2\n");
@@ -142,48 +168,48 @@ int main(int argc, char * argv[]) {
     printf("%d %s %s %s\n", v, p.x, p.y, p.score);
     print_labyrinth(labyrinth);
     free_labyrinth(labyrinth);*/
-
+    ip_multicast.s_addr = inet_addr("225.1.2.4");
+    strncpy(port, argv[1], 4);
+    port[4] = '\0'; 
     games_no_start = create_list_game();
     games_start = create_list_game();
     list_player* joueurs= create();
     for(int i=0; i<10; i++){
-        struct player p;
         char op[9];
         sprintf(op, "Joueur0%d", i);
-        strncpy(p.id,op,8);
-        p.id[8]='\0';
-        strncpy(p.port,"7896",4);
-        p.port[4]='\0';
+        struct player * p = create_player(op, "1234");
         insertion(joueurs,p);
     }
-    struct game *g1 = malloc(sizeof(struct game *));
+    struct game *g1 = malloc(sizeof(* g1));
+    if(g1==NULL){
+        return -1;
+    }
     g1->nb_player =10;
     g1->num = 1;
-    g1->labyrinth = create_labyrinth(10, 10);
+    g1->labyrinth = create_labyrinth(10, 10, 5);
     g1->players = joueurs;
 
     joueurs= create();
     for(int i=0; i<10; i++){
-        struct player p;
         char op[9];
         sprintf(op, "Joueur-%d", i);
-        strncpy(p.id,op,8);
-        p.id[8]='\0';
-        strncpy(p.port,"7896",4);
-        p.port[4]='\0';
+        struct player * p = create_player(op, "1234");
         insertion(joueurs,p);
     }
-    struct game *g2 = malloc(sizeof(struct game *));
+    struct game *g2 = malloc(sizeof(* g2));
+    if(g2==NULL){
+        return -1;
+    }
     g2->nb_player =10;
     g2->num = 8;
-    g2->labyrinth = create_labyrinth(10, 10);
+    g2->labyrinth = create_labyrinth(10, 10, 5);
     g2->players = joueurs;
     
     joueurs= create();
-    struct game *g3 = malloc(sizeof(struct game *));
+    struct game *g3 = malloc(sizeof(* g3));
     g3->nb_player = 0;
     g3->num = 3;
-    g3->labyrinth = create_labyrinth(10, 10);
+    g3->labyrinth = create_labyrinth(10, 10, 5);
     g3->players = joueurs;
 
     list_game_insertion(games_no_start,g1);

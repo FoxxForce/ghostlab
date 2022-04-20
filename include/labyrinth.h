@@ -21,7 +21,7 @@ struct labyrinth
 static const char GHOST = '2';
 static const char WALL = '1';
 
-labyrinth * create_labyrinth(uint16_t h, u_int16_t w);
+labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f);
 void put_ghost(labyrinth * labyrinth, int nb_ghosts);
 void print_labyrinth(labyrinth * labyrinth);
 int up_move(labyrinth * labyrinth, player * p, char *d);

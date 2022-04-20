@@ -72,7 +72,7 @@ int send_list_player(int socket, struct game * game, uint8_t m){
     for(int i=0; i<game->nb_player; i++){
         memcpy(message+position,"PLAYR ", sizeof(char)*6);
         position += sizeof(char)*6;
-        memcpy(message+position, players->p.id, sizeof(char)*8);
+        memcpy(message+position, players->p->id, sizeof(char)*8);
         position += sizeof(char)*8;
         memcpy(message+position, "***", sizeof(char)*3);
         position += sizeof(char)*3;
@@ -148,7 +148,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50]){
        return 0;
     }
     else{
-        struct player p= create_player(id_player,port_player);
+        struct player * p= create_player(id_player,port_player);
         if (insertion (game->players,p)==-1){
            perror("insertion player");
            return -1;
@@ -230,7 +230,7 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50]){
 
 }
 
-int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur){
+int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur, char *ip, char *port){
     
     if(buff[0]!= ' '){
         perror("error Protocol");
@@ -273,14 +273,15 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
     }
    
     /*Créer un joueur*/
-    struct player p= create_player(id_player,port_player);
+    struct player * p= create_player(id_player,port_player);
     /*Créer une partie*/
-    struct game * g= create_game(compteur,1,p); 
+    struct game * g= create_game(compteur, p, ip, port); 
     /*Ajouter la partie à la liste des parties*/
     if (list_game_insertion (games, g)==-1){  
     perror("insertion game");
     return -1;
     }
+    printf("%s %s\n", g->ip, g->port);
     /*Envoyer le message de réponse*/
     char reply[20];
     int position=0;
@@ -302,4 +303,42 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
             return -1;
         }
 
+}
+
+int send_welco(int socket, game * game){
+    char message[40];
+    int position = 0;
+    memcpy(message+position,"WELCO ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position,&game->num, sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    uint16_t h = htons(game->labyrinth->h);
+    memcpy(message+position,&h, sizeof(uint16_t));
+    position += sizeof(uint16_t);
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    uint16_t w = htons(game->labyrinth->w);
+    memcpy(message+position,&w, sizeof(uint16_t));
+    position += sizeof(uint16_t);
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position,&game->labyrinth->nb_ghosts, sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position,game->ip, sizeof(char)*15);
+    position += sizeof(char)*15;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position,game->port, sizeof(char)*4);
+    position += sizeof(char)*4;
+    memcpy(message+position,"***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    if (send(socket,message,position,0)==-1){
+        perror("error send");
+        return -1;
+    }
+    return 0;
 }

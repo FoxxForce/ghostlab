@@ -116,9 +116,20 @@ public class Request{
     
     public void recvReplySTART() throws Exception{
         System.out.println("En attente que la partie commence");
-        char[] buf = new char[5];
-        br.read(buf,0,5);
+        char[] buf = new char[40];
+        br.read(buf,0,40);
         String req = new String(buf);
+        if(req.substring(0,5).equals("WELCO")){
+            byte m = (byte) buf[6];
+            short h = (short) (buf[8] + buf[9]);
+            short w = (short) (buf[11] + buf[12]);
+            byte f = (byte) buf[14];
+            String ip = req.substring(16,31);
+            String port = req.substring(32,36);
+            System.out.println(m + " " + h + " " + w + " " + f +" "+ ip +" " +port);
+        }else{
+            System.out.println("Erreur recvReplySTART" + req);
+        }
     }
     public void recvReplyNEWPL() throws Exception{
          char[] buf = new char[10];

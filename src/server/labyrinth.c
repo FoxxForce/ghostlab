@@ -1,16 +1,27 @@
 #include "../../include/labyrinth.h"
 
-labyrinth * create_labyrinth(uint16_t h, u_int16_t w){
-    labyrinth * labyrinth = malloc(sizeof(labyrinth));
+labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f){
+    struct labyrinth * labyrinth = malloc(sizeof(* labyrinth));
+    if(labyrinth==NULL){
+        return NULL;
+    } 
     labyrinth->h = h;
     labyrinth->w = w;
+    labyrinth->nb_ghosts = 0;
     labyrinth->laby = malloc(sizeof(char *)*h);
+    if(labyrinth->laby==NULL){
+        return NULL;
+    } 
     for(int i=0; i<h; i++){
         labyrinth->laby[i] =malloc(sizeof(char)*w);
+        if(labyrinth->laby[i]==NULL){
+        return NULL;
+    } 
         for(int j=0; j<w; j++){
             labyrinth->laby[i][j] = '0';
         }
     }
+    put_ghost(labyrinth, f);
     return labyrinth;
 }
 
@@ -27,6 +38,7 @@ void put_ghost(labyrinth * labyrinth, int nb_ghosts){
         while(labyrinth->laby[x][y]!='0');
         labyrinth->laby[x][y] = GHOST;
     }
+    labyrinth->nb_ghosts += nb_ghosts;
 }
 
 void print_labyrinth(labyrinth * labyrinth){

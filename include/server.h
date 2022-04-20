@@ -14,6 +14,7 @@
 #include <errno.h>
 #include "list_game.h"
 #include "send.h"
-
+#include <poll.h>
+#include <unistd.h>
 static const int VERB = 0;
 #endif // SERVER

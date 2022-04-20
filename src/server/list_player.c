@@ -11,8 +11,7 @@ list_player *create()
         exit(EXIT_FAILURE);
     }
     l->next = NULL;
-    memset(l->p.id, 0, 9);
-    memset(l->p.port, 0, 5);
+
     return l;
 }
 
@@ -37,27 +36,24 @@ int list_length(list_player *l)
     return i;
 }
 
-int insertion(list_player *list, struct player p)
+int insertion(list_player *list, struct player * p)
 {
     if (list == NULL)
     {
         return -1;
     }
-    list_player *elt = malloc(sizeof(list_player));
-    strncpy(elt->p.id, p.id, 8);
-    elt->p.id[8] = '\0';
-    strncpy(elt->p.port, p.port, 4);
-    elt->p.port[4] = '\0';
+    list_player *elt = malloc(sizeof(*elt));
+    elt->p = p;
     elt->next = list->next;
     list->next = elt;
     return 0;
 }
 
-int suppression(list_player *l, struct player p)
+int suppression(list_player *l, struct player * p)
 {
     list_player *precedant = l;
     list_player *courant = l->next;
-    while (courant != NULL && strcmp(courant->p.id, p.id) && strcmp(courant->p.port, p.port))
+    while (courant != NULL && strcmp(courant->p->id, p->id) && strcmp(courant->p->port, p->port))
     {
         precedant = courant;
         courant = courant->next;
@@ -70,13 +66,27 @@ int suppression(list_player *l, struct player p)
     precedant->next = courant->next;
     free(courant);
     return 0;
+}
+player * get_player(list_player *l, char *id)
+{
+    list_player *courant = l->next;
+    while (courant != NULL && strcmp(courant->p->id, id))
+    {
+        courant = courant->next;
+    }
+    if (courant == NULL)
+    {
+        return NULL;
+    }
+
+    return courant->p;
 }
 
 int delete_player(list_player *l, char *id)
 {
     list_player *precedant = l;
     list_player *courant = l->next;
-    while (courant != NULL && strcmp(courant->p.id, id))
+    while (courant != NULL && strcmp(courant->p->id, id))
     {
         precedant = courant;
         courant = courant->next;
@@ -91,13 +101,13 @@ int delete_player(list_player *l, char *id)
     return 0;
 }
 
-int exists(list_player *list, struct player p)
+int exists(list_player *list, struct player * p)
 {
 
     list_player *courant = list->next;
     while (courant != NULL)
     {
-        if (strncmp(courant->p.id, p.id, 8) == 0 && strncmp(courant->p.port, p.port,4 ) == 0)
+        if (strncmp(courant->p->id, p->id, 8) == 0 && strncmp(courant->p->port, p->port,4 ) == 0)
         {
             return 1;
         }
@@ -110,7 +120,7 @@ void list_print(list_player *list){
     list_player *courant = list->next;
     while (courant != NULL)
     {
-        printf("id: %s, port: %s\n", courant->p.id, courant->p.port);
+        printf("id: %s, port: %s\n", courant->p->id, courant->p->port);
         courant = courant->next;
     }
     return;
@@ -127,6 +137,19 @@ void list_destroy(list_player *l)
     return;
 }
 
+int ready(list_player *l)
+{
+    list_player *courant = l->next;
+    while (courant != NULL)
+    {
+        if(courant->p->ready==0){
+            return 0;
+        }
+        courant = courant->next;
+    }
+
+    return 1;
+}
 
 
 
