@@ -15,11 +15,11 @@
 #include <errno.h>
 #include "list_game.h"
 
-int send_list_game(int socket, struct  list_game * game);
-int send_list_player(int socket, struct game * game, uint8_t m);
-int register_to_aGame(int socket,struct list_game *games,char buff[50]);
-int send_size_labyrinth(int socket,struct list_game *games,char buff[50]);
-int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur, char *ip, char *port);
+int send_list_game(int socket, struct  list_game * game, pthread_mutex_t lock);
+int send_list_player(int socket, struct game * game, uint8_t m, pthread_mutex_t lock);
+int register_to_aGame(int socket,struct list_game *games,char buff[50], pthread_mutex_t lock);
+int send_size_labyrinth(int socket,struct list_game *games,char buff[50], pthread_mutex_t lock);
+int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur, char *ip, char *port, pthread_mutex_t lock);
 int send_unreg(int socket, int m);
 int send_welco(int socket, game * game);
 int send_posit(int socket, player *p);

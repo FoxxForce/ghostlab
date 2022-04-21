@@ -154,7 +154,7 @@ public class Request{
             System.out.println("Erreur recvReplySTART" + req);
         }
     }
-    public void recvRequestMOV(){
+    public void recvReplyMOV(){
         
     }
     public void recvReplyNEWPL() throws Exception{

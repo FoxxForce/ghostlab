@@ -5,6 +5,7 @@ struct list_game * games_no_start;
 struct list_game * games_start;
 char port[5];
 struct in_addr ip_multicast;
+pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 //valgrind --leak-check=full --log-file="valgrind.log" ./server 2717
 
 void * connexion(void *info){
@@ -19,7 +20,7 @@ void * connexion(void *info){
     memcpy(&socket_client, info, sizeof(int));
     free(info);
     
-    if(send_list_game(socket_client, games_no_start)==-1){
+    if(send_list_game(socket_client, games_no_start, lock)==-1){
         return NULL;
     }
 
@@ -42,7 +43,7 @@ void * connexion(void *info){
                 }
                 continue;
             }
-            else if(create_newGame(socket_client,games_no_start,message+5,nb_games, inet_ntoa(ip_multicast), port)==-1){
+            else if(create_newGame(socket_client,games_no_start,message+5,nb_games, inet_ntoa(ip_multicast), port, lock)==-1){
                 perror("NEWPL");
                 return NULL;
             }
@@ -60,7 +61,7 @@ void * connexion(void *info){
                 }
                 continue;
             }
-            int exist = register_to_aGame(socket_client,games_no_start,message+5);
+            int exist = register_to_aGame(socket_client,games_no_start,message+5, lock);
             if(exist==-1){
                 perror("REGIS");
                 return NULL;
@@ -73,16 +74,18 @@ void * connexion(void *info){
             }
         }
         else if(strncmp(message, "GAME?", 5)==0){
-            send_list_game(socket_client, games_no_start);
+            send_list_game(socket_client, games_no_start, lock);
         }
         else if(strncmp(message, "LIST?", 5)==0){
             uint8_t m = 0;
             memcpy(&m,message+6, sizeof(char));
+            pthread_mutex_lock(&lock);
             game * g = get_game(games_no_start, m);
-            send_list_player(socket_client, g, m);
+            pthread_mutex_unlock(&lock);
+            send_list_player(socket_client, g, m, lock);
         }
         else if(strncmp(message, "SIZE?", 5)==0){
-            if (send_size_labyrinth(socket_client,games_no_start,message+5)==-1){
+            if (send_size_labyrinth(socket_client,games_no_start,message+5, lock)==-1){
             	perror("SIZE?");
             	return NULL;
             }
@@ -143,6 +146,23 @@ void * connexion(void *info){
     if(recu<=0){
         perror("error recv");
         return NULL;
+    }
+    while(strcmp(message, "IQUIT***")){
+        if(strncmp(message, "UPMOV", 5)==0){
+            
+        }
+        else if(strncmp(message, "RIMOV", 5)==0){
+            
+        }
+        else if(strncmp(message, "LEMOV", 5)==0){
+            
+        }
+        else if(strncmp(message, "DOMOV", 5)==0){
+            
+        }
+        else if(strncmp(message, "MALL?", 5)==0){
+            
+        }
     }
     return NULL;
 }
