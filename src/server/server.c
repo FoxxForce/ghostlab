@@ -7,7 +7,7 @@ char port[5];
 struct in_addr ip_multicast;
 pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 //valgrind --leak-check=full --log-file="valgrind.log" ./server 2717
-
+//valgrind --tool='helgrind'
 void * connexion(void *info){
     char message[1024];
     message[0] ='a';
@@ -142,12 +142,17 @@ void * connexion(void *info){
     send_welco(socket_client, game_play);
     position_player(game_play->labyrinth, player);
     send_posit(socket_client, player);
-    int recu = recv(socket_client, message, 50, 0);
-    if(recu<=0){
-        perror("error recv");
-        return NULL;
-    }
+    
     while(strcmp(message, "IQUIT***")){
+        int recu = recv(socket_client, message, 250, 0);
+        if(recu<=0){
+            perror("error recv");
+            return NULL;
+        }
+        message[recu] = '\0';
+        if(VERB){
+            printf("%s\n", message);
+        }
         if(strncmp(message, "UPMOV", 5)==0){
             
         }
@@ -158,10 +163,24 @@ void * connexion(void *info){
             
         }
         else if(strncmp(message, "DOMOV", 5)==0){
-            
         }
         else if(strncmp(message, "MALL?", 5)==0){
-            
+            if(message[5]!=' ' || strcmp(message+recu-3, "***")!=0){
+                perror("error Protocol");
+                close(socket_client);
+                return NULL;
+            }
+            message[recu-3] = '\0';
+            if(send_udp(game_play->ip, game_play->port, message+5)==-1){
+                close(socket_client);
+                return NULL;
+            }else{
+                if(send(socket_client,"MALL!***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+                printf("ok000\n");
+            }
         }
     }
     return NULL;

@@ -6,12 +6,21 @@ public class Request{
     private BufferedReader br;
     private PrintWriter pw;
     private OutputStream os;
+    private int portMulticast;
+    private String ipMulticast;
     public Request(BufferedReader br, PrintWriter pw, OutputStream os){
         this.br = br;
         this.pw = pw;
         this.os = os;
     }
     
+    public int getPortMulticast(){
+        return portMulticast;
+    }
+
+    public String getIpMulticast(){
+        return ipMulticast;
+    }
     public boolean requestBeforeGame(){
         try{
             BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
@@ -58,6 +67,9 @@ public class Request{
             if(req.equals("UPMOV") || req.equals("RIMOV") || req.equals("LEMOV") || req.equals("DOMOV")){
                 sendRequestMOV();
                 recvReplyMOV();
+            }else if(req.equals("MALL?")){
+                sendRequestMALL();
+                recvReplyMALL();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -67,6 +79,13 @@ public class Request{
         return true;
     }
 
+    public void sendRequestMALL(){
+        Scanner in = new Scanner(System.in);
+        System.out.println("Entrez un message à envoyer à tous les joueurs :");
+        String message = in.nextLine() ;
+        pw.print("MALL? " + message+ "***");
+        pw.flush();
+    }
     public void sendRequestMOV(){
 
     }
@@ -149,6 +168,8 @@ public class Request{
             byte f = (byte) buf[14];
             String ip = req.substring(16,31);
             String port = req.substring(32,36);
+            ipMulticast = ip.replaceAll("#", "");
+            portMulticast = Integer.valueOf(port);
             System.out.println(m + " " + h + " " + w + " " + f +" "+ ip +" " +port);
         }else{
             System.out.println("Erreur recvReplySTART" + req);
@@ -288,5 +309,18 @@ public class Request{
         }else{
              System.out.println("Erreur recvReplyPOSIT " + req);
         }
+    }
+
+    public void recvReplyMALL() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(!req.equals("MALL!***")){
+            System.out.println("Erreur recvReplyMALL" + req);
+        }
+
     }
 }

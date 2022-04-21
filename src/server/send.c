@@ -395,7 +395,17 @@ int send_udp(char * ip, char * port, char * message){
     memset(&hints, 0, sizeof(struct addrinfo));
     hints.ai_family = AF_INET;
     hints.ai_socktype=SOCK_DGRAM;
-    if(getaddrinfo(ip, port, &hints, &first_info)==0 && first_info!=NULL){
+    int n = 15;
+    for(int i=0; i<15; i++){
+        if(ip[i]=='#'){
+            n--;
+        }
+    }
+    char ip2[n+1];
+    strncpy(ip2, ip, n);
+    ip2[n] = '\0';
+    printf("%s\n", ip2);
+    if(getaddrinfo(ip2, port, &hints, &first_info)==0 && first_info!=NULL){
         struct sockaddr *saddr=first_info->ai_addr;
         if(sendto(s, message, strlen(message), 0, saddr, (socklen_t)sizeof(struct sockaddr_in))<=0){
             perror("error sendto");
@@ -403,4 +413,8 @@ int send_udp(char * ip, char * port, char * message){
         }
     }
     return 0;
+}
+
+int send_mall(int socket){
+    
 }
