@@ -14,9 +14,9 @@ public class Client{
             PrintWriter pw = new PrintWriter(new OutputStreamWriter(sock.getOutputStream()));
             Request rq = new Request(br, pw, sock.getOutputStream());
             rq.recvReplyGAME();
-            while(true){
-                rq.request();
+            while(rq.requestBeforeGame()){
             }
+            rq.recvReplyPOSIT();
         } catch(Exception e){
             e.printStackTrace();
         }

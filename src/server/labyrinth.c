@@ -49,6 +49,17 @@ void print_labyrinth(labyrinth * labyrinth){
         printf("\n");
     }
 }
+int position_player(labyrinth * labyrinth, player * p){
+    int x;
+    int y;
+    do{
+        x = rand() % labyrinth->h;
+        y = rand() % labyrinth->w;
+    }
+    while(labyrinth->laby[x][y]!='0');
+    sprintf(p->x, "%03d", x);
+    sprintf(p->y, "%03d", y);
+}
 
 int up_move(labyrinth * labyrinth, player * p, char *d){
     int distance = atoi(d);

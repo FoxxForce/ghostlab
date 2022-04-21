@@ -12,7 +12,7 @@ public class Request{
         this.os = os;
     }
     
-    public void request(){
+    public boolean requestBeforeGame(){
         try{
             BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
             char[] buf = new char[5];
@@ -36,6 +36,7 @@ public class Request{
             }else if(req.equals("START")){
                 sendRequestSTART();
                 recvReplySTART();
+                return false;
             }else if(req.equals("REGIS")){
                 sendRequestREGIS();
                 recvReplyREGIS();
@@ -45,8 +46,30 @@ public class Request{
         } catch(Exception e){
             e.printStackTrace();
         }
+        return true;
     }
 
+    public boolean requestDuringGame(){
+        try{
+            BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
+            char[] buf = new char[5];
+            sys.read(buf,0,5);
+            String req = new String(buf);
+            if(req.equals("UPMOV") || req.equals("RIMOV") || req.equals("LEMOV") || req.equals("DOMOV")){
+                sendRequestMOV();
+                recvReplyMOV();
+            }else{
+                System.out.println("Commande non reconnue");
+            }
+        } catch(Exception e){
+            e.printStackTrace();
+        }
+        return true;
+    }
+
+    public void sendRequestMOV(){
+
+    }
     public void sendRequestSTART() throws Exception{
         pw.print("START***");
         pw.flush();
@@ -116,8 +139,8 @@ public class Request{
     
     public void recvReplySTART() throws Exception{
         System.out.println("En attente que la partie commence");
-        char[] buf = new char[40];
-        br.read(buf,0,40);
+        char[] buf = new char[39];
+        br.read(buf,0,39);
         String req = new String(buf);
         if(req.substring(0,5).equals("WELCO")){
             byte m = (byte) buf[6];
@@ -130,6 +153,9 @@ public class Request{
         }else{
             System.out.println("Erreur recvReplySTART" + req);
         }
+    }
+    public void recvRequestMOV(){
+        
     }
     public void recvReplyNEWPL() throws Exception{
          char[] buf = new char[10];
@@ -247,6 +273,20 @@ public class Request{
         }
         else{
             System.out.println("Erreur recvReplyLIST" + req + req.length());
+        }
+    }
+
+    public void recvReplyPOSIT() throws Exception{
+        char[] buf = new char[25];
+        br.read(buf,0,25);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.substring(0,5).equals("POSIT")){
+            System.out.println(req);
+        }else{
+             System.out.println("Erreur recvReplyPOSIT " + req);
         }
     }
 }

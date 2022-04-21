@@ -125,7 +125,7 @@ void * connexion(void *info){
     player->ready = 1;
     printf("Start!\n");
     if(ready(game_play->players)){
-         printf("aaz!\n");
+        printf("aaz!\n");
         write(game_play->pipes[1],"",1);
     }else{
         while(!ready(game_play->players)){
@@ -137,6 +137,8 @@ void * connexion(void *info){
     }
     printf("ready!\n");
     send_welco(socket_client, game_play);
+    position_player(game_play->labyrinth, player);
+    send_posit(socket_client, player);
     int recu = recv(socket_client, message, 50, 0);
     if(recu<=0){
         perror("error recv");

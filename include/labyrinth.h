@@ -29,5 +29,6 @@ int down_move(labyrinth * labyrinth, player * p, char *d);
 int left_move(labyrinth * labyrinth, player * p, char *d);
 int right_move(labyrinth * labyrinth, player * p, char *d);
 void free_labyrinth(labyrinth * labyrinth);
+int position_player(labyrinth * labyrinth, player * p);
 #endif // LABYRINTH
 

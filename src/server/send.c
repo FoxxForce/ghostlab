@@ -342,3 +342,27 @@ int send_welco(int socket, game * game){
     }
     return 0;
 }
+
+int send_posit(int socket, player *p){
+    char message[25];
+    int position = 0;
+    memcpy(message+position,"POSIT ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position,p->id, sizeof(char)*8);
+    position += sizeof(char)*8;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position,p->x, sizeof(char)*3);
+    position += sizeof(char)*3;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position,p->y, sizeof(char)*3);
+    position += sizeof(char)*3;
+    memcpy(message+position,"***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    if (send(socket,message,position,0)==-1){
+        perror("error send");
+        return -1;
+    }
+    return 0;
+}
