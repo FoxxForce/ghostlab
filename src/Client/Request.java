@@ -8,10 +8,12 @@ public class Request{
     private OutputStream os;
     private int portMulticast;
     private String ipMulticast;
-    public Request(BufferedReader br, PrintWriter pw, OutputStream os){
+    private String port;
+    public Request(BufferedReader br, PrintWriter pw, OutputStream os, String port){
         this.br = br;
         this.pw = pw;
         this.os = os;
+        this.port = port;
     }
     
     public int getPortMulticast(){
@@ -70,6 +72,10 @@ public class Request{
             }else if(req.equals("MALL?")){
                 sendRequestMALL();
                 recvReplyMALL();
+            }else if(req.equals("SEND?")){
+                sendRequestSEND();
+                recvReplySEND();
+                
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -84,6 +90,16 @@ public class Request{
         System.out.println("Entrez un message à envoyer à tous les joueurs :");
         String message = in.nextLine() ;
         pw.print("MALL? " + message+ "***");
+        pw.flush();
+    }
+
+    public void sendRequestSEND(){
+        Scanner in = new Scanner(System.in);
+        System.out.println("Entrez l'id du joueur à qui vous voulez envoyer un message :");
+        String id = in.nextLine() ;
+        System.out.println("Entrez un message :");
+        String message = in.nextLine() ;
+        pw.print("SEND? " + id + " " +message + "***");
         pw.flush();
     }
     public void sendRequestMOV(){
@@ -130,10 +146,8 @@ public class Request{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez un identifiant (8 caractères exactement) :");
         String id = in.nextLine() +"aaaaaaaa";
-        System.out.println("Entrez un port (4 chiffres) :");
-        String port = in.nextLine();
         System.out.print(id.substring(0,8));
-        pw.print("NEWPL "+id.substring(0,8)+" "+port+"***");
+        pw.print("NEWPL "+id.substring(0,8)+" "+ port +"***");
         pw.flush();
     }
 
@@ -141,8 +155,6 @@ public class Request{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez un identifiant (8 caractères exactement) :");
         String id = in.nextLine() +"aaaaaaaa";
-        System.out.println("Entrez un port (4 chiffres) :");
-        String port = in.nextLine();
         System.out.println("Entrez le numéro de la partie :");
         byte m = (byte)in.nextInt();
         
@@ -320,6 +332,25 @@ public class Request{
         }
         if(!req.equals("MALL!***")){
             System.out.println("Erreur recvReplyMALL" + req);
+        }
+
+    }
+
+    public void recvReplySEND() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.equals("SEND!***")){
+            System.out.println("Le message a bien été envoyé !");
+        }
+        else if(req.equals("NSEND***")){
+            System.out.println("Le message n'a pas pu être envoyé");
+        }
+        else{
+            System.out.println("Erreur recvReplySEND " + req);
         }
 
     }

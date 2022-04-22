@@ -24,6 +24,8 @@ int send_unreg(int socket, int m);
 int send_welco(int socket, game * game);
 int send_posit(int socket, player *p);
 int send_udp(char * ip, char * port, char * message);
+int send_messa(char * ip, char * port, char *id, char * mess);
+int send_messp(char * ip, char * port, char *id, char * mess);
 
 
 #endif //SEND

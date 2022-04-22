@@ -404,7 +404,6 @@ int send_udp(char * ip, char * port, char * message){
     char ip2[n+1];
     strncpy(ip2, ip, n);
     ip2[n] = '\0';
-    printf("%s\n", ip2);
     if(getaddrinfo(ip2, port, &hints, &first_info)==0 && first_info!=NULL){
         struct sockaddr *saddr=first_info->ai_addr;
         if(sendto(s, message, strlen(message), 0, saddr, (socklen_t)sizeof(struct sockaddr_in))<=0){
@@ -415,6 +414,44 @@ int send_udp(char * ip, char * port, char * message){
     return 0;
 }
 
-int send_mall(int socket){
-    
+int send_messa(char * ip, char * port, char *id, char * mess){
+    char message[strlen(mess)+18];
+    int position = 0;
+    memcpy(message+position,"MESSA ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, id, sizeof(char)*8);
+    position += sizeof(char)*8;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position, mess, strlen(mess));
+    position += strlen(mess);
+    memcpy(message+position,"+++", sizeof(char)*3);
+    position += sizeof(char)*3;
+    message[position] = '\0';
+    if (send_udp(ip, port, message)==-1){
+        perror("error send");
+        return -1;
+    }
+
+}
+
+int send_messp(char * ip, char * port, char *id, char * mess){
+    char message[strlen(mess)+18];
+    int position = 0;
+    memcpy(message+position,"MESSP ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, id, sizeof(char)*8);
+    position += sizeof(char)*8;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position, mess, strlen(mess));
+    position += strlen(mess);
+    memcpy(message+position,"+++", sizeof(char)*3);
+    position += sizeof(char)*3;
+    message[position] = '\0';
+    if (send_udp(ip, port, message)==-1){
+        perror("error send");
+        return -1;
+    }
+
 }
