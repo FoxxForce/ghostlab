@@ -150,7 +150,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50], pthread_
     }
     pthread_mutex_lock(&lock);
     game* game= get_game(games,id_game);
-    if(game==NULL){
+    if(game==NULL || exists_player(game->players, id_player)){
        if (send(socket,"REGNO***",8,0)==-1){
             perror("error send");
             return -1;
@@ -158,9 +158,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50], pthread_
        return 0;
     }
     pthread_mutex_unlock(&lock);
-    
     struct player * p= create_player(id_player,port_player);
-
     pthread_mutex_lock(&lock);
     if (insertion (game->players,p)==-1){
         perror("insertion player");

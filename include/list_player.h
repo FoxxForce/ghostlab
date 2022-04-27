@@ -46,5 +46,6 @@ int delete_player(list_player *l, char *id);
 player * get_player(list_player *l, char *id);
 
 int ready(list_player *l);
+int exists_player(list_player *l, char *id);
 
 #endif //LIST_PLAYER

@@ -101,19 +101,21 @@ int delete_player(list_player *l, char *id)
     return 0;
 }
 
-int exists(list_player *list, struct player * p)
+int exists_player(list_player *l, char *id)
 {
 
-    list_player *courant = list->next;
-    while (courant != NULL)
+    list_player *precedant = l;
+    list_player *courant = l->next;
+    while (courant != NULL && strcmp(courant->p->id, id))
     {
-        if (strncmp(courant->p->id, p->id, 8) == 0 && strncmp(courant->p->port, p->port,4 ) == 0)
-        {
-            return 1;
-        }
+        precedant = courant;
         courant = courant->next;
     }
-    return 0;
+    if (courant == NULL)
+    {
+        return 0;
+    }
+    return 1;
 }
 
 void list_print(list_player *list){
