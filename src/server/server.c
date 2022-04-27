@@ -100,6 +100,7 @@ void * connexion(void *info){
                     return NULL;
                 }
             }else{
+                pthread_mutex_lock(&lock);
                 game * g = get_game(games_no_start, registered);
                 if(delete_player(g->players, id_player)==-1){
                     if(send(socket_client,"DUNNO***",8,0)==-1){
@@ -108,6 +109,7 @@ void * connexion(void *info){
                     }
                     continue;
                 }
+                pthread_mutex_unlock(&lock);
                 g->nb_player -= 1;
                 if(send_unreg(socket_client, registered)==-1){
                     perror("UNREG");
@@ -124,14 +126,19 @@ void * connexion(void *info){
             close(socket_client);
             return NULL;
         }
-    }
+    } 
+    pthread_mutex_lock(&lock);
     game * game_play = get_game(games_no_start, registered);
+    pthread_mutex_unlock(&lock);
     player * player = get_player(game_play->players, id_player);
     player->ready = 1;
     strcpy(player->ip, "###############");
     strncpy(player->ip, inet_ntoa(addr), strlen(inet_ntoa(addr)));
     printf("Start!");
     if(ready(game_play->players)){
+        pthread_mutex_lock(&lock);
+        delete_game(games_no_start, registered, 0);
+        pthread_mutex_unlock(&lock);
         write(game_play->pipes[1],"",1);
     }else{
         while(!ready(game_play->players)){

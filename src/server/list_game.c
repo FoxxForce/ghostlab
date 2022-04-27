@@ -66,6 +66,27 @@ int list_game_suppression(list_game *l, struct game *g)
     return 0;
 }
 
+int delete_game(list_game *l, uint8_t m, int f){
+    list_game *precedant = l;
+    list_game *courant = l->next;
+    while (courant != NULL && courant->g->num != m)
+    {
+        precedant = courant;
+        courant = courant->next;
+    }
+    if (courant == NULL)
+    {
+        return -1;
+    }
+
+    precedant->next = courant->next;
+    if(f){
+        free(courant);
+    }
+    return 0;
+
+}
+
 int list_game_exists(struct list_game *list, struct game *g)
 {
 	
