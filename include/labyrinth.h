@@ -26,7 +26,7 @@ struct cellule
 };
 static const char GHOST = '2';
 static const char WALL = '1';
-static const char EMPTY = '0';
+static const char EMPTY = ' ';
 
 labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f);
 void generation(struct cellule c, struct labyrinth * labyrinth);

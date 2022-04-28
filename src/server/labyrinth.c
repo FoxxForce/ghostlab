@@ -79,30 +79,7 @@ void generation(struct cellule c, struct labyrinth * labyrinth){
         }
     }
 }
-int neighbours_no_visited(struct cellule c, struct labyrinth * labyrinth, struct cellule neighbours[4]){
-    int n = 0;
-    if(c.x>1 && labyrinth->laby[c.x-2][c.y]=='N'){
-        neighbours[n].x = c.x-2;
-        neighbours[n].y = c.y;
-        n++;
-    }
-    if(c.x<labyrinth->h-2 && labyrinth->laby[c.x+2][c.y]=='N'){
-        neighbours[n].x = c.x+2;
-        neighbours[n].y = c.y;
-        n++;
-    }
-    if(c.y>1 && labyrinth->laby[c.x][c.y-2]=='N'){
-        neighbours[n].x = c.x;
-        neighbours[n].y = c.y-2;
-        n++;
-    }
-    if(c.y<labyrinth->w-2 && labyrinth->laby[c.x][c.y+2]=='N'){
-        neighbours[n].x = c.x;
-        neighbours[n].y = c.y+2;
-        n++;
-    }
-    return n;
-}
+
 void put_ghost(labyrinth * labyrinth, int nb_ghosts){
     labyrinth->laby[0][0] = GHOST;
     srand(time(NULL));
@@ -113,7 +90,7 @@ void put_ghost(labyrinth * labyrinth, int nb_ghosts){
             x = rand() % labyrinth->h;
             y = rand() % labyrinth->w;
         }
-        while(labyrinth->laby[x][y]!='0');
+        while(labyrinth->laby[x][y]!=EMPTY);
         labyrinth->laby[x][y] = GHOST;
     }
     labyrinth->nb_ghosts += nb_ghosts;
