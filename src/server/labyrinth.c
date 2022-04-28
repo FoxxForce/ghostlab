@@ -111,7 +111,7 @@ int position_player(labyrinth * labyrinth, player * p){
         x = rand() % labyrinth->h;
         y = rand() % labyrinth->w;
     }
-    while(labyrinth->laby[x][y]!='0');
+    while(labyrinth->laby[x][y]!=EMPTY);
     sprintf(p->x, "%03d", x);
     sprintf(p->y, "%03d", y);
 }
@@ -130,7 +130,7 @@ int up_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x-i][y]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x+i][y] = '0';
+            labyrinth->laby[x+i][y] = EMPTY;
         }
     }
     sprintf(p->x, "%03d", x-i+1);
@@ -152,7 +152,7 @@ int down_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x+i][y]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x+i][y] = '0';
+            labyrinth->laby[x+i][y] = EMPTY;
         }
     }
     sprintf(p->x, "%03d", x+i-1);
@@ -174,7 +174,7 @@ int left_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x][y-i]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x][y-i] = '0';
+            labyrinth->laby[x][y-i] = EMPTY;
         }
     }
     sprintf(p->y, "%03d", y-i+1);
@@ -196,7 +196,7 @@ int right_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x][y+i]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x][y+i] = '0';
+            labyrinth->laby[x][y+i] = EMPTY;
         }
     }
     sprintf(p->y, "%03d", y+i-1);
