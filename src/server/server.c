@@ -225,10 +225,7 @@ void * connexion(void *info){
 
 
 int main(int argc, char * argv[]) {
-   /* struct labyrinth * labyrinth = create_labyrinth(10, 10, 10);
-    printf("1\n");
-    put_ghost(labyrinth, 5);
-    printf("2\n");
+    /*struct labyrinth * labyrinth = create_labyrinth(10, 10, 10);
     print_labyrinth(labyrinth);
     struct player p;
     char op[9];

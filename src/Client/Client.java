@@ -44,7 +44,7 @@ public class Client{
                         dso.receive(paquet);
                         String message = new String(paquet.getData(),0,paquet.getLength());
                         if(message.substring(0,6).equals("MESSP ")){
-                            System.out.println("Message privé - " + message.substring(6, 14) + " : "+ message.substring(6, message.length()-3));
+                            System.out.println("Message privé - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3));
                         }else{
                             System.out.println("Message privé reçu non conforme : " + message);
                         }

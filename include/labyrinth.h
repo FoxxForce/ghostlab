@@ -16,12 +16,20 @@ struct labyrinth
     uint16_t w;
     uint8_t nb_ghosts;
     char **laby;
-    //Ajouter une liste de joueur
+};
+typedef struct cellule cellule;
+struct cellule
+{
+    uint16_t x;
+    uint16_t y;
+   
 };
 static const char GHOST = '2';
 static const char WALL = '1';
+static const char EMPTY = '0';
 
 labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f);
+void generation(struct cellule c, struct labyrinth * labyrinth);
 void put_ghost(labyrinth * labyrinth, int nb_ghosts);
 void print_labyrinth(labyrinth * labyrinth);
 int up_move(labyrinth * labyrinth, player * p, char *d);
