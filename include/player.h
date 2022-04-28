@@ -11,6 +11,7 @@ struct player
     char x[4];
     char y[4];
     char score[5];
+    char ip[16];
     int ready;
 };
 

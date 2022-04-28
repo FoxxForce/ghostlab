@@ -15,14 +15,69 @@ labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f){
     for(int i=0; i<h; i++){
         labyrinth->laby[i] =malloc(sizeof(char)*w);
         if(labyrinth->laby[i]==NULL){
-        return NULL;
-    } 
-        for(int j=0; j<w; j++){
-            labyrinth->laby[i][j] = '0';
+            return NULL;
+        } 
+        if(i%2==0){
+            for(int j=0; j<w; j++){
+                if(j%2==1){
+                    labyrinth->laby[i][j] = WALL;
+                }
+                else{
+                    labyrinth->laby[i][j] = 'N';
+                }
+            }
+        }
+        else{
+            for(int j=0; j<w; j++){
+                labyrinth->laby[i][j] = WALL;
+            }
         }
     }
+    int x, y;
+    srand(time(NULL));
+    do{
+            x = rand() % labyrinth->h;
+            y = rand() % labyrinth->w;
+    }
+    while(labyrinth->laby[x][y]!='N');
+    struct cellule cell;
+    cell.x = x;
+    cell.y = y;
+    generation(cell, labyrinth);
     put_ghost(labyrinth, f);
     return labyrinth;
+}
+
+void generation(struct cellule c, struct labyrinth * labyrinth){
+    labyrinth->laby[c.x][c.y] = EMPTY;
+    struct cellule neighbours[4];
+    int n = rand() % 4;
+    for(int i=0; i<4; i++){
+        if((n+i)%4==0 && c.x>1 && labyrinth->laby[c.x-2][c.y]=='N'){
+            neighbours[0].x = c.x-2;
+            neighbours[0].y = c.y;
+            labyrinth->laby[c.x-1][c.y] = EMPTY;
+            generation(neighbours[0], labyrinth);
+        }
+        if((n+i)%4==1 && c.x<labyrinth->h-2 && labyrinth->laby[c.x+2][c.y]=='N'){
+            neighbours[1].x = c.x+2;
+            neighbours[1].y = c.y;
+            labyrinth->laby[c.x+1][c.y] = EMPTY;
+            generation(neighbours[1], labyrinth);
+        }
+        if((n+i)%4==2 && c.y>1 && labyrinth->laby[c.x][c.y-2]=='N'){
+            neighbours[2].x = c.x;
+            neighbours[2].y = c.y-2;
+            labyrinth->laby[c.x][c.y-1] = EMPTY;
+            generation(neighbours[2], labyrinth);
+        }
+        if((n+i)%4==3 && c.y<labyrinth->w-2 && labyrinth->laby[c.x][c.y+2]=='N'){
+            neighbours[3].x = c.x;
+            neighbours[3].y = c.y+2;
+            labyrinth->laby[c.x][c.y+1] = EMPTY;
+            generation(neighbours[3], labyrinth);
+        }
+    }
 }
 
 void put_ghost(labyrinth * labyrinth, int nb_ghosts){
@@ -35,7 +90,7 @@ void put_ghost(labyrinth * labyrinth, int nb_ghosts){
             x = rand() % labyrinth->h;
             y = rand() % labyrinth->w;
         }
-        while(labyrinth->laby[x][y]!='0');
+        while(labyrinth->laby[x][y]!=EMPTY);
         labyrinth->laby[x][y] = GHOST;
     }
     labyrinth->nb_ghosts += nb_ghosts;
@@ -48,6 +103,17 @@ void print_labyrinth(labyrinth * labyrinth){
         }
         printf("\n");
     }
+}
+int position_player(labyrinth * labyrinth, player * p){
+    int x;
+    int y;
+    do{
+        x = rand() % labyrinth->h;
+        y = rand() % labyrinth->w;
+    }
+    while(labyrinth->laby[x][y]!=EMPTY);
+    sprintf(p->x, "%03d", x);
+    sprintf(p->y, "%03d", y);
 }
 
 int up_move(labyrinth * labyrinth, player * p, char *d){
@@ -64,7 +130,7 @@ int up_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x-i][y]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x+i][y] = '0';
+            labyrinth->laby[x+i][y] = EMPTY;
         }
     }
     sprintf(p->x, "%03d", x-i+1);
@@ -86,7 +152,7 @@ int down_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x+i][y]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x+i][y] = '0';
+            labyrinth->laby[x+i][y] = EMPTY;
         }
     }
     sprintf(p->x, "%03d", x+i-1);
@@ -108,7 +174,7 @@ int left_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x][y-i]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x][y-i] = '0';
+            labyrinth->laby[x][y-i] = EMPTY;
         }
     }
     sprintf(p->y, "%03d", y-i+1);
@@ -130,7 +196,7 @@ int right_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x][y+i]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x][y+i] = '0';
+            labyrinth->laby[x][y+i] = EMPTY;
         }
     }
     sprintf(p->y, "%03d", y+i-1);

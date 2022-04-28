@@ -6,13 +6,24 @@ public class Request{
     private BufferedReader br;
     private PrintWriter pw;
     private OutputStream os;
-    public Request(BufferedReader br, PrintWriter pw, OutputStream os){
+    private int portMulticast;
+    private String ipMulticast;
+    private String port;
+    public Request(BufferedReader br, PrintWriter pw, OutputStream os, String port){
         this.br = br;
         this.pw = pw;
         this.os = os;
+        this.port = port;
     }
     
-    public void request(){
+    public int getPortMulticast(){
+        return portMulticast;
+    }
+
+    public String getIpMulticast(){
+        return ipMulticast;
+    }
+    public boolean requestBeforeGame(){
         try{
             BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
             char[] buf = new char[5];
@@ -36,6 +47,7 @@ public class Request{
             }else if(req.equals("START")){
                 sendRequestSTART();
                 recvReplySTART();
+                return false;
             }else if(req.equals("REGIS")){
                 sendRequestREGIS();
                 recvReplyREGIS();
@@ -45,8 +57,54 @@ public class Request{
         } catch(Exception e){
             e.printStackTrace();
         }
+        return true;
     }
 
+    public boolean requestDuringGame(){
+        try{
+            BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
+            char[] buf = new char[5];
+            sys.read(buf,0,5);
+            String req = new String(buf);
+            if(req.equals("UPMOV") || req.equals("RIMOV") || req.equals("LEMOV") || req.equals("DOMOV")){
+                sendRequestMOV();
+                recvReplyMOV();
+            }else if(req.equals("MALL?")){
+                sendRequestMALL();
+                recvReplyMALL();
+            }else if(req.equals("SEND?")){
+                sendRequestSEND();
+                recvReplySEND();
+                
+            }else{
+                System.out.println("Commande non reconnue");
+            }
+        } catch(Exception e){
+            e.printStackTrace();
+        }
+        return true;
+    }
+
+    public void sendRequestMALL(){
+        Scanner in = new Scanner(System.in);
+        System.out.println("Entrez un message à envoyer à tous les joueurs :");
+        String message = in.nextLine() ;
+        pw.print("MALL? " + message+ "***");
+        pw.flush();
+    }
+
+    public void sendRequestSEND(){
+        Scanner in = new Scanner(System.in);
+        System.out.println("Entrez l'id du joueur à qui vous voulez envoyer un message :");
+        String id = in.nextLine() ;
+        System.out.println("Entrez un message :");
+        String message = in.nextLine() ;
+        pw.print("SEND? " + id + " " +message + "***");
+        pw.flush();
+    }
+    public void sendRequestMOV(){
+
+    }
     public void sendRequestSTART() throws Exception{
         pw.print("START***");
         pw.flush();
@@ -88,10 +146,8 @@ public class Request{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez un identifiant (8 caractères exactement) :");
         String id = in.nextLine() +"aaaaaaaa";
-        System.out.println("Entrez un port (4 chiffres) :");
-        String port = in.nextLine();
         System.out.print(id.substring(0,8));
-        pw.print("NEWPL "+id.substring(0,8)+" "+port+"***");
+        pw.print("NEWPL "+id.substring(0,8)+" "+ port +"***");
         pw.flush();
     }
 
@@ -99,8 +155,6 @@ public class Request{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez un identifiant (8 caractères exactement) :");
         String id = in.nextLine() +"aaaaaaaa";
-        System.out.println("Entrez un port (4 chiffres) :");
-        String port = in.nextLine();
         System.out.println("Entrez le numéro de la partie :");
         byte m = (byte)in.nextInt();
         
@@ -116,8 +170,8 @@ public class Request{
     
     public void recvReplySTART() throws Exception{
         System.out.println("En attente que la partie commence");
-        char[] buf = new char[40];
-        br.read(buf,0,40);
+        char[] buf = new char[39];
+        br.read(buf,0,39);
         String req = new String(buf);
         if(req.substring(0,5).equals("WELCO")){
             byte m = (byte) buf[6];
@@ -126,10 +180,15 @@ public class Request{
             byte f = (byte) buf[14];
             String ip = req.substring(16,31);
             String port = req.substring(32,36);
+            ipMulticast = ip.replaceAll("#", "");
+            portMulticast = Integer.valueOf(port);
             System.out.println(m + " " + h + " " + w + " " + f +" "+ ip +" " +port);
         }else{
             System.out.println("Erreur recvReplySTART" + req);
         }
+    }
+    public void recvReplyMOV(){
+        
     }
     public void recvReplyNEWPL() throws Exception{
          char[] buf = new char[10];
@@ -248,5 +307,51 @@ public class Request{
         else{
             System.out.println("Erreur recvReplyLIST" + req + req.length());
         }
+    }
+
+    public void recvReplyPOSIT() throws Exception{
+        char[] buf = new char[25];
+        br.read(buf,0,25);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.substring(0,5).equals("POSIT")){
+            System.out.println(req);
+        }else{
+             System.out.println("Erreur recvReplyPOSIT " + req);
+        }
+    }
+
+    public void recvReplyMALL() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(!req.equals("MALL!***")){
+            System.out.println("Erreur recvReplyMALL" + req);
+        }
+
+    }
+
+    public void recvReplySEND() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.equals("SEND!***")){
+            System.out.println("Le message a bien été envoyé !");
+        }
+        else if(req.equals("NSEND***")){
+            System.out.println("Le message n'a pas pu être envoyé");
+        }
+        else{
+            System.out.println("Erreur recvReplySEND " + req);
+        }
+
     }
 }

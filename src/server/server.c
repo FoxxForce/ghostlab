@@ -5,8 +5,9 @@ struct list_game * games_no_start;
 struct list_game * games_start;
 char port[5];
 struct in_addr ip_multicast;
+pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 //valgrind --leak-check=full --log-file="valgrind.log" ./server 2717
-
+//valgrind --tool='helgrind'
 void * connexion(void *info){
     char message[1024];
     message[0] ='a';
@@ -17,9 +18,11 @@ void * connexion(void *info){
     id_player[1] = '\0';
     int socket_client;
     memcpy(&socket_client, info, sizeof(int));
+    struct in_addr addr;
+    memcpy(&addr, info+sizeof(int), sizeof(addr));
     free(info);
     
-    if(send_list_game(socket_client, games_no_start)==-1){
+    if(send_list_game(socket_client, games_no_start, lock)==-1){
         return NULL;
     }
 
@@ -42,7 +45,7 @@ void * connexion(void *info){
                 }
                 continue;
             }
-            else if(create_newGame(socket_client,games_no_start,message+5,nb_games, inet_ntoa(ip_multicast), port)==-1){
+            else if(create_newGame(socket_client,games_no_start,message+5,nb_games, inet_ntoa(ip_multicast), port, lock)==-1){
                 perror("NEWPL");
                 return NULL;
             }
@@ -60,7 +63,7 @@ void * connexion(void *info){
                 }
                 continue;
             }
-            int exist = register_to_aGame(socket_client,games_no_start,message+5);
+            int exist = register_to_aGame(socket_client,games_no_start,message+5, lock);
             if(exist==-1){
                 perror("REGIS");
                 return NULL;
@@ -73,16 +76,18 @@ void * connexion(void *info){
             }
         }
         else if(strncmp(message, "GAME?", 5)==0){
-            send_list_game(socket_client, games_no_start);
+            send_list_game(socket_client, games_no_start, lock);
         }
         else if(strncmp(message, "LIST?", 5)==0){
             uint8_t m = 0;
             memcpy(&m,message+6, sizeof(char));
+            pthread_mutex_lock(&lock);
             game * g = get_game(games_no_start, m);
-            send_list_player(socket_client, g, m);
+            pthread_mutex_unlock(&lock);
+            send_list_player(socket_client, g, m, lock);
         }
         else if(strncmp(message, "SIZE?", 5)==0){
-            if (send_size_labyrinth(socket_client,games_no_start,message+5)==-1){
+            if (send_size_labyrinth(socket_client,games_no_start,message+5, lock)==-1){
             	perror("SIZE?");
             	return NULL;
             }
@@ -95,6 +100,7 @@ void * connexion(void *info){
                     return NULL;
                 }
             }else{
+                pthread_mutex_lock(&lock);
                 game * g = get_game(games_no_start, registered);
                 if(delete_player(g->players, id_player)==-1){
                     if(send(socket_client,"DUNNO***",8,0)==-1){
@@ -103,6 +109,7 @@ void * connexion(void *info){
                     }
                     continue;
                 }
+                pthread_mutex_unlock(&lock);
                 g->nb_player -= 1;
                 if(send_unreg(socket_client, registered)==-1){
                     perror("UNREG");
@@ -119,13 +126,19 @@ void * connexion(void *info){
             close(socket_client);
             return NULL;
         }
-    }
+    } 
+    pthread_mutex_lock(&lock);
     game * game_play = get_game(games_no_start, registered);
+    pthread_mutex_unlock(&lock);
     player * player = get_player(game_play->players, id_player);
     player->ready = 1;
-    printf("Start!\n");
+    strcpy(player->ip, "###############");
+    strncpy(player->ip, inet_ntoa(addr), strlen(inet_ntoa(addr)));
+    printf("Start!");
     if(ready(game_play->players)){
-         printf("aaz!\n");
+        pthread_mutex_lock(&lock);
+        delete_game(games_no_start, registered, 0);
+        pthread_mutex_unlock(&lock);
         write(game_play->pipes[1],"",1);
     }else{
         while(!ready(game_play->players)){
@@ -137,10 +150,74 @@ void * connexion(void *info){
     }
     printf("ready!\n");
     send_welco(socket_client, game_play);
-    int recu = recv(socket_client, message, 50, 0);
-    if(recu<=0){
-        perror("error recv");
-        return NULL;
+    position_player(game_play->labyrinth, player);
+    send_posit(socket_client, player);
+    
+    while(strcmp(message, "IQUIT***")){
+        int recu = recv(socket_client, message, 250, 0);
+        if(recu<=0){
+            perror("error recv");
+            return NULL;
+        }
+        message[recu] = '\0';
+        if(VERB){
+            printf("%s\n", message);
+        }
+        if(strncmp(message, "UPMOV", 5)==0){
+            
+        }
+        else if(strncmp(message, "RIMOV", 5)==0){
+            
+        }
+        else if(strncmp(message, "LEMOV", 5)==0){
+            
+        }
+        else if(strncmp(message, "DOMOV", 5)==0){
+        }
+        else if(strncmp(message, "SEND?", 5)==0){
+            char id[9];
+            strncpy(id, message+6, 8);
+            id[8] ='\0';
+            struct player * pl = get_player(game_play->players, id);
+            if(pl==NULL){
+                if(send(socket_client,"NSEND***", 8, 0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else{
+                message[recu-3] = '\0';
+                if(send_messp(pl->ip, pl->port, player->id, message+15)==-1){
+                    if(send(socket_client,"NSEND***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }
+                else{
+                    if(send(socket_client,"SEND!***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+
+                }
+            }
+        }
+        else if(strncmp(message, "MALL?", 5)==0){
+            if(message[5]!=' ' || strcmp(message+recu-3, "***")!=0){
+                perror("error Protocol");
+                close(socket_client);
+                return NULL;
+            }
+            message[recu-3] = '\0';
+            if(send_messa(game_play->ip, game_play->port, player->id, message+6)==-1){
+                close(socket_client);
+                return NULL;
+            }else{
+                if(send(socket_client,"MALL!***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+        }
     }
     return NULL;
 }
@@ -148,10 +225,7 @@ void * connexion(void *info){
 
 
 int main(int argc, char * argv[]) {
-   /* struct labyrinth * labyrinth = create_labyrinth(10, 10, 10);
-    printf("1\n");
-    put_ghost(labyrinth, 5);
-    printf("2\n");
+    /*struct labyrinth * labyrinth = create_labyrinth(10, 10, 10);
     print_labyrinth(labyrinth);
     struct player p;
     char op[9];
@@ -238,9 +312,9 @@ int main(int argc, char * argv[]) {
                     perror("error accept");
                     continue;
                 }
-                char *info = malloc(sizeof(int) + 1);
+                char *info = malloc(sizeof(int) + sizeof(adresse.sin_addr));
                 memcpy(info, &socket_client, sizeof(int));
-                info[sizeof(int)] = '\0';
+                memcpy(info+sizeof(int), &adresse.sin_addr, sizeof(adresse.sin_addr));
                 pthread_t th;
                 pthread_create(&th,NULL, connexion, info);
             }
