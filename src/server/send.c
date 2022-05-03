@@ -457,7 +457,19 @@ int send_move(game* game, player* p, int socket, char* message){
     char dist[4];
     memcpy(dist,&message[6],3);
     dist[3] = '\0';
-    if(up_move(game->labyrinth, p, dist) == 0){
+
+    int ghost = 0;
+    if(strncmp(message, "UPMOV", 5)==0){
+        ghost = up_move(game->labyrinth,p,dist);
+    }else if(strncmp(message, "DOMOV", 5)==0){
+        ghost = down_move(game->labyrinth,p,dist);
+    }else if(strncmp(message, "RIMOV", 5)==0){
+        ghost = right_move(game->labyrinth,p,dist);
+    }else if(strncmp(message, "LEMOV", 5)==0){
+        ghost = left_move(game->labyrinth,p,dist);
+    }
+
+    if(ghost == 0){
         char buff[16];
         int ind = 0;
         memcpy(buff+ind, "MOVE! ", sizeof(char)*6);
