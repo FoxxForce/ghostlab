@@ -507,6 +507,7 @@ int send_move(game* game, player* p, int socket, char* message){
             perror("error send");
             return -1;
             } 
-        }
+    }
+    print_labyrinth(game->labyrinth);
     return 0;
 }
