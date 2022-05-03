@@ -130,7 +130,7 @@ int up_move(labyrinth * labyrinth, player * p, char *d){
         if(labyrinth->laby[x-i][y]==GHOST){
             b = 1;
             score += 50;
-            labyrinth->laby[x+i][y] = EMPTY;
+            labyrinth->laby[x-i][y] = EMPTY;
         }
     }
     sprintf(p->x, "%03d", x-i+1);
@@ -168,7 +168,7 @@ int left_move(labyrinth * labyrinth, player * p, char *d){
     int b = 0;
     int i;
     for(i=1; i<distance+1; i++){
-        if(y<0 || labyrinth->laby[x][y-i]==WALL){
+        if(y-i<0 || labyrinth->laby[x][y-i]==WALL){
             break;
         }
         if(labyrinth->laby[x][y-i]==GHOST){

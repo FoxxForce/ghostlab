@@ -451,5 +451,63 @@ int send_messp(char * ip, char * port, char *id, char * mess){
         perror("error send");
         return -1;
     }
+}
 
+int send_move(game* game, player* p, int socket, char* message){
+    char dist[4];
+    memcpy(dist,&message[6],3);
+    dist[3] = '\0';
+
+    int ghost = 0;
+    if(strncmp(message, "UPMOV", 5)==0){
+        ghost = up_move(game->labyrinth,p,dist);
+    }else if(strncmp(message, "DOMOV", 5)==0){
+        ghost = down_move(game->labyrinth,p,dist);
+    }else if(strncmp(message, "RIMOV", 5)==0){
+        ghost = right_move(game->labyrinth,p,dist);
+    }else if(strncmp(message, "LEMOV", 5)==0){
+        ghost = left_move(game->labyrinth,p,dist);
+    }
+
+    if(ghost == 0){
+        char buff[16];
+        int ind = 0;
+        memcpy(buff+ind, "MOVE! ", sizeof(char)*6);
+        ind += sizeof(char)*6;
+        memcpy(buff+ind, p->x, sizeof(char)*3);
+        ind += sizeof(char)*3;
+        memcpy(buff+ind, " ", sizeof(char));
+        ind += sizeof(char);
+        memcpy(buff+ind, p->y, sizeof(char)*3);
+        ind += sizeof(char)*3;
+        memcpy(buff+ind, "***", sizeof(char)*3);
+        ind += sizeof(char)*3;
+        if (send(socket,buff,ind,0)==-1){
+            perror("error send");
+            return -1;
+        }
+    }else{
+        char buff[21];
+        int ind = 0;
+        memcpy(buff+ind, "MOVEF ", sizeof(char)*6);
+        ind += sizeof(char)*6;
+        memcpy(buff+ind, p->x, sizeof(char)*3);
+        ind += sizeof(char)*3;
+        memcpy(buff+ind, " ", sizeof(char));
+        ind += sizeof(char);
+        memcpy(buff+ind, p->y, sizeof(char)*3);
+        ind += sizeof(char)*3;
+        memcpy(buff+ind, " ", sizeof(char));
+        ind += sizeof(char);
+        memcpy(buff+ind, p->score, sizeof(char)*4);
+        ind += sizeof(char)*4;
+        memcpy(buff+ind, "***", sizeof(char)*3);
+        ind += sizeof(char)*3;
+        if (send(socket,buff,ind,0)==-1){
+            perror("error send");
+            return -1;
+            } 
+    }
+    print_labyrinth(game->labyrinth);
+    return 0;
 }

@@ -67,7 +67,7 @@ public class Request{
             sys.read(buf,0,5);
             String req = new String(buf);
             if(req.equals("UPMOV") || req.equals("RIMOV") || req.equals("LEMOV") || req.equals("DOMOV")){
-                sendRequestMOV();
+                sendRequestMOV(req);
                 recvReplyMOV();
             }else if(req.equals("MALL?")){
                 sendRequestMALL();
@@ -102,9 +102,22 @@ public class Request{
         pw.print("SEND? " + id + " " +message + "***");
         pw.flush();
     }
-    public void sendRequestMOV(){
 
+    public void sendRequestMOV(String req){
+        Scanner in = new Scanner(System.in);
+        System.out.println("Entrez la distance à parcourir :");
+        String d = in.nextLine();
+        if(d.length()>3 || d.length()<0){
+            System.out.println("Erreur saisie de la distance, elle doit être au moins de taille 1 et au plus 3.");
+            return;
+        }
+        while(d.length()<3){
+            d = "0" + d;
+        }
+        pw.print(req+" "+d+"***");
+        pw.flush();
     }
+
     public void sendRequestSTART() throws Exception{
         pw.print("START***");
         pw.flush();
@@ -124,7 +137,6 @@ public class Request{
         os.write(mess);
         os.flush();
     }
-
 
     public void sendRequestGAME() throws Exception{
         pw.print("GAME?***");
@@ -187,11 +199,28 @@ public class Request{
             System.out.println("Erreur recvReplySTART" + req);
         }
     }
-    public void recvReplyMOV(){
-        
+
+    public void recvReplyMOV() throws Exception{
+        char[] buf = new char[21];
+        br.read(buf,0,21);
+        String req = new String(buf);
+        if(req.substring(0,5).equals("MOVE!")){
+            String x = req.substring(6,9);
+            String y = req.substring(10,13);
+            System.out.println("Vous vous êtes déplacé en position x = "+x+", y = "+y+". Aucun fantome attrapé.");
+        }else if(req.substring(0,5).equals("MOVEF")){
+            String x = req.substring(6,9);
+            String y = req.substring(10,13);
+            String p = req.substring(14,18);
+            System.out.println("Fantome attrapé ! Vous vous êtes déplacé en position x = "+x+", y = "+y+
+            " et vous récupérez "+p+" points !");
+        }else{
+            System.out.println("Erreur recvReplyMOV" + req);
+        }
     }
+
     public void recvReplyNEWPL() throws Exception{
-         char[] buf = new char[10];
+        char[] buf = new char[10];
         br.read(buf,0,10);
         String req = new String(buf);
         if(Client.VERB){
