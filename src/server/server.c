@@ -164,15 +164,28 @@ void * connexion(void *info){
             printf("%s\n", message);
         }
         if(strncmp(message, "UPMOV", 5)==0){
-            
+            if(send_move(game_play,player,socket_client,message)==-1){
+                perror("error send");
+                return NULL;
+            }
         }
         else if(strncmp(message, "RIMOV", 5)==0){
-            
+            if(send_move(game_play,player,socket_client,message)==-1){
+                perror("error send");
+                return NULL;
+            }
         }
         else if(strncmp(message, "LEMOV", 5)==0){
-            
+            if(send_move(game_play,player,socket_client,message)==-1){
+                perror("error send");
+                return NULL;
+            }
         }
         else if(strncmp(message, "DOMOV", 5)==0){
+            if(send_move(game_play,player,socket_client,message)==-1){
+                perror("error send");
+                return NULL;
+            }
         }
         else if(strncmp(message, "SEND?", 5)==0){
             char id[9];
