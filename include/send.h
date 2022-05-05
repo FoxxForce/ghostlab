@@ -27,6 +27,9 @@ int send_udp(char * ip, char * port, char * message);
 int send_messa(char * ip, char * port, char *id, char * mess);
 int send_messp(char * ip, char * port, char *id, char * mess);
 int send_move(game* game, player* p, int socket, char* message);
-
+int up_move(game *game, player * p, char *d);
+int down_move(game *game, player * p, char *d);
+int left_move(game *game, player * p, char *d);
+int right_move(game *game, player * p, char *d);
 
 #endif //SEND

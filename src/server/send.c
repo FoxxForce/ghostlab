@@ -385,8 +385,34 @@ int send_posit(int socket, player *p){
     }
     return 0;
 }
+int send_score(char * ip, char *port, player *p){
+    char message[40];
+    int position = 0;
+    memcpy(message+position,"SCORE ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, p->id, sizeof(char)*8);
+    position += sizeof(char)*8;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position, p->score, sizeof(char)*4);
+    position += sizeof(char)*4;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position, p->x, sizeof(char)*3);
+    position += sizeof(char)*3;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position, p->y, sizeof(char)*3);
+    position += sizeof(char)*3;
+    memcpy(message+position,"+++", sizeof(char)*3);
+    position += sizeof(char)*3;
+    message[position] = '\0';
+     printf("1 %d\n", position);
+    return send_udp(ip, port, message);
+}
 
 int send_udp(char * ip, char * port, char * message){
+    printf("2 %s\n", message);
     int s = socket(PF_INET,SOCK_DGRAM,0);
     struct addrinfo *first_info;
     struct addrinfo hints;
@@ -452,7 +478,105 @@ int send_messp(char * ip, char * port, char *id, char * mess){
         return -1;
     }
 }
+int up_move(game * game, player * p, char *d){
+    int distance = atoi(d);
+    int x = atoi(p->x);
+    int y = atoi(p->y);
+    int score = atoi(p->score);
+    int b = 0;
+    int i;
+    for(i=1; i<distance+1; i++){
+        if(x-i<0 || game->labyrinth->laby[x-i][y]==WALL){
+            break;
+        }
+        if(game->labyrinth->laby[x-i][y]==GHOST){
+            b = 1;
+            score += 50;
+            sprintf(p->y, "%03d", x-i+1);
+            sprintf(p->score, "%04d", score);
+            game->labyrinth->laby[x-i][y] = EMPTY;
+            send_score(game->ip, game->port, p);
+        }
+    }
+    sprintf(p->x, "%03d", x-i+1);
+    sprintf(p->score, "%04d", score);
+    return b;
+}
 
+int down_move(game *game, player * p, char *d){
+    int distance = atoi(d);
+    int x = atoi(p->x);
+    int y = atoi(p->y);
+    int score = atoi(p->score);
+    int b = 0;
+    int i;
+    for(i=1; i<distance+1; i++){
+        if(x+i>game->labyrinth->h || game->labyrinth->laby[x+i][y]==WALL){
+            break;
+        }
+        if(game->labyrinth->laby[x+i][y]==GHOST){
+            b = 1;
+            score += 50;
+            sprintf(p->y, "%03d", x+i-1);
+            sprintf(p->score, "%04d", score);
+            game->labyrinth->laby[x+i][y] = EMPTY;
+            send_score(game->ip, game->port, p);
+        }
+    }
+    sprintf(p->x, "%03d", x+i-1);
+    sprintf(p->score, "%04d", score);
+    return b;
+}
+
+int left_move(game * game, player * p, char *d){
+    int distance = atoi(d);
+    int x = atoi(p->x);
+    int y = atoi(p->y);
+    int score = atoi(p->score);
+    int b = 0;
+    int i;
+    for(i=1; i<distance+1; i++){
+        if(y-i<0 || game->labyrinth->laby[x][y-i]==WALL){
+            break;
+        }
+        if(game->labyrinth->laby[x][y-i]==GHOST){
+            b = 1;
+            score += 50;
+            sprintf(p->y, "%03d", y-i+1);
+            sprintf(p->score, "%04d", score);
+            game->labyrinth->laby[x][y-i] = EMPTY;
+            send_score(game->ip, game->port, p);
+        }
+    }
+    sprintf(p->y, "%03d", y-i+1);
+    sprintf(p->score, "%04d", score);
+    return b;
+}
+
+int right_move(game *game, player * p, char *d){
+    int distance = atoi(d);
+    int x = atoi(p->x);
+    int y = atoi(p->y);
+    int score = atoi(p->score);
+    int b = 0;
+    int i;
+    for(i=1; i<distance+1; i++){
+        if(y+i>game->labyrinth->w || game->labyrinth->laby[x][y+i]==WALL){
+            break;
+        }
+        if(game->labyrinth->laby[x][y+i]==GHOST){
+            b = 1;
+            score += 50;
+            sprintf(p->y, "%03d", y+i-1);
+            sprintf(p->score, "%04d", score);
+            game->labyrinth->laby[x][y+i] = EMPTY;
+            send_score(game->ip, game->port, p);
+        }
+    }
+    sprintf(p->y, "%03d", y+i-1);
+    sprintf(p->score, "%04d", score);
+    return b;
+}
 int send_move(game* game, player* p, int socket, char* message){
     char dist[4];
     memcpy(dist,&message[6],3);
@@ -460,13 +584,13 @@ int send_move(game* game, player* p, int socket, char* message){
 
     int ghost = 0;
     if(strncmp(message, "UPMOV", 5)==0){
-        ghost = up_move(game->labyrinth,p,dist);
+        ghost = up_move(game,p,dist);
     }else if(strncmp(message, "DOMOV", 5)==0){
-        ghost = down_move(game->labyrinth,p,dist);
+        ghost = down_move(game,p,dist);
     }else if(strncmp(message, "RIMOV", 5)==0){
-        ghost = right_move(game->labyrinth,p,dist);
+        ghost = right_move(game,p,dist);
     }else if(strncmp(message, "LEMOV", 5)==0){
-        ghost = left_move(game->labyrinth,p,dist);
+        ghost = left_move(game,p,dist);
     }
 
     if(ghost == 0){
