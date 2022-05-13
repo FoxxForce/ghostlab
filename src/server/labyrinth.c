@@ -81,7 +81,7 @@ void generation(struct cellule c, struct labyrinth * labyrinth){
 }
 
 void put_ghost(labyrinth * labyrinth, int nb_ghosts){
-    labyrinth->laby[0][0] = GHOST;
+    printf("%d\n", nb_ghosts);
     srand(time(NULL));
     int x;
     int y;
@@ -93,7 +93,7 @@ void put_ghost(labyrinth * labyrinth, int nb_ghosts){
         while(labyrinth->laby[x][y]!=EMPTY);
         labyrinth->laby[x][y] = GHOST;
     }
-    labyrinth->nb_ghosts += nb_ghosts;
+    labyrinth->nb_ghosts = nb_ghosts;
 }
 
 void print_labyrinth(labyrinth * labyrinth){

@@ -482,6 +482,7 @@ int up_move(game * game, player * p, char *d){
     int distance = atoi(d);
     int x = atoi(p->x);
     int y = atoi(p->y);
+    game->labyrinth->laby[x][y] = EMPTY;
     int score = atoi(p->score);
     int b = 0;
     int i;
@@ -492,13 +493,15 @@ int up_move(game * game, player * p, char *d){
         if(game->labyrinth->laby[x-i][y]==GHOST){
             b = 1;
             score += 50;
-            sprintf(p->y, "%03d", x-i+1);
+            sprintf(p->x, "%03d", x-i);
             sprintf(p->score, "%04d", score);
             game->labyrinth->laby[x-i][y] = EMPTY;
+            game->labyrinth->nb_ghosts--;
             send_score(game->ip, game->port, p);
         }
     }
     sprintf(p->x, "%03d", x-i+1);
+    game->labyrinth->laby[x-i+1][y] = '3';
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -507,6 +510,7 @@ int down_move(game *game, player * p, char *d){
     int distance = atoi(d);
     int x = atoi(p->x);
     int y = atoi(p->y);
+    game->labyrinth->laby[x][y] = EMPTY;
     int score = atoi(p->score);
     int b = 0;
     int i;
@@ -517,13 +521,15 @@ int down_move(game *game, player * p, char *d){
         if(game->labyrinth->laby[x+i][y]==GHOST){
             b = 1;
             score += 50;
-            sprintf(p->y, "%03d", x+i-1);
+            sprintf(p->x, "%03d", x+i);
             sprintf(p->score, "%04d", score);
             game->labyrinth->laby[x+i][y] = EMPTY;
+            game->labyrinth->nb_ghosts--;
             send_score(game->ip, game->port, p);
         }
     }
     sprintf(p->x, "%03d", x+i-1);
+    game->labyrinth->laby[x+i-1][y] = '3';
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -532,6 +538,7 @@ int left_move(game * game, player * p, char *d){
     int distance = atoi(d);
     int x = atoi(p->x);
     int y = atoi(p->y);
+     game->labyrinth->laby[x][y] = EMPTY;
     int score = atoi(p->score);
     int b = 0;
     int i;
@@ -542,13 +549,15 @@ int left_move(game * game, player * p, char *d){
         if(game->labyrinth->laby[x][y-i]==GHOST){
             b = 1;
             score += 50;
-            sprintf(p->y, "%03d", y-i+1);
+            sprintf(p->y, "%03d", y-i);
             sprintf(p->score, "%04d", score);
             game->labyrinth->laby[x][y-i] = EMPTY;
+            game->labyrinth->nb_ghosts--;
             send_score(game->ip, game->port, p);
         }
     }
     sprintf(p->y, "%03d", y-i+1);
+    game->labyrinth->laby[x][y-i+1]='3';
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -557,6 +566,7 @@ int right_move(game *game, player * p, char *d){
     int distance = atoi(d);
     int x = atoi(p->x);
     int y = atoi(p->y);
+    game->labyrinth->laby[x][y] = EMPTY;
     int score = atoi(p->score);
     int b = 0;
     int i;
@@ -567,13 +577,15 @@ int right_move(game *game, player * p, char *d){
         if(game->labyrinth->laby[x][y+i]==GHOST){
             b = 1;
             score += 50;
-            sprintf(p->y, "%03d", y+i-1);
+            sprintf(p->y, "%03d", y+i);
             sprintf(p->score, "%04d", score);
             game->labyrinth->laby[x][y+i] = EMPTY;
+            game->labyrinth->nb_ghosts--;
             send_score(game->ip, game->port, p);
         }
     }
     sprintf(p->y, "%03d", y+i-1);
+    game->labyrinth->laby[x][y+i-1] = '3';
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -632,6 +644,7 @@ int send_move(game* game, player* p, int socket, char* message){
             return -1;
             } 
     }
+    printf("\n");
     print_labyrinth(game->labyrinth);
     return 0;
 }

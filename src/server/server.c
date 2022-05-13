@@ -27,7 +27,6 @@ void * connexion(void *info){
     }
 
     while(strcmp(message, "START***") || registered==0){
-        printf("%u %s\n", registered, id_player);
         int recu = recv(socket_client, message, 50, 0);
         if(recu<=0){
             perror("error recv");
@@ -134,7 +133,6 @@ void * connexion(void *info){
     player->ready = 1;
     strcpy(player->ip, "###############");
     strncpy(player->ip, inet_ntoa(addr), strlen(inet_ntoa(addr)));
-    printf("Start!");
     if(ready(game_play->players)){
         pthread_mutex_lock(&lock);
         delete_game(games_no_start, registered, 0);
@@ -148,7 +146,6 @@ void * connexion(void *info){
             poll(poll_fds, 1, 15000);
         }
     }
-    printf("ready!\n");
     send_welco(socket_client, game_play);
     position_player(game_play->labyrinth, player);
     send_posit(socket_client, player);
@@ -157,6 +154,13 @@ void * connexion(void *info){
         int recu = recv(socket_client, message, 250, 0);
         if(recu<=0){
             perror("error recv");
+            return NULL;
+        }
+        if(game_play->labyrinth->nb_ghosts==0){
+            if(send(socket_client, "GOBYE***",8,0)==-1){
+                perror("error send");
+            }
+            close(socket_client);
             return NULL;
         }
         message[recu] = '\0';
@@ -238,71 +242,11 @@ void * connexion(void *info){
 
 
 int main(int argc, char * argv[]) {
-    /*struct labyrinth * labyrinth = create_labyrinth(10, 10, 10);
-    print_labyrinth(labyrinth);
-    struct player p;
-    char op[9];
-    sprintf(op, "Joueur0%d", 1);
-    strncpy(p.id,op,8);
-    p.id[8]='\0';
-    strncpy(p.port,"7896",4);
-    p.port[4]='\0';
-    sprintf(p.x, "000");
-    sprintf(p.y, "001");
-    int v = left_move(labyrinth, &p, "001");
-    printf("%d %s %s %s\n", v, p.x, p.y, p.score);
-    v = down_move(labyrinth, &p, "003");
-    printf("%d %s %s %s\n", v, p.x, p.y, p.score);
-    print_labyrinth(labyrinth);
-    free_labyrinth(labyrinth);*/
     ip_multicast.s_addr = inet_addr("225.1.2.4");
     strncpy(port, argv[1], 4);
     port[4] = '\0'; 
     games_no_start = create_list_game();
     games_start = create_list_game();
-    list_player* joueurs= create();
-    for(int i=0; i<10; i++){
-        char op[9];
-        sprintf(op, "Joueur0%d", i);
-        struct player * p = create_player(op, "1234");
-        insertion(joueurs,p);
-    }
-    struct game *g1 = malloc(sizeof(* g1));
-    if(g1==NULL){
-        return -1;
-    }
-    g1->nb_player =10;
-    g1->num = 1;
-    g1->labyrinth = create_labyrinth(10, 10, 5);
-    g1->players = joueurs;
-
-    joueurs= create();
-    for(int i=0; i<10; i++){
-        char op[9];
-        sprintf(op, "Joueur-%d", i);
-        struct player * p = create_player(op, "1234");
-        insertion(joueurs,p);
-    }
-    struct game *g2 = malloc(sizeof(* g2));
-    if(g2==NULL){
-        return -1;
-    }
-    g2->nb_player =10;
-    g2->num = 8;
-    g2->labyrinth = create_labyrinth(10, 10, 5);
-    g2->players = joueurs;
-    
-    joueurs= create();
-    struct game *g3 = malloc(sizeof(* g3));
-    g3->nb_player = 0;
-    g3->num = 3;
-    g3->labyrinth = create_labyrinth(10, 10, 5);
-    g3->players = joueurs;
-
-    list_game_insertion(games_no_start,g1);
-    list_game_insertion(games_no_start,g2);
-    list_game_insertion(games_no_start,g3);
-
     if(argc!=2){
         printf("Veuillez donner un numéro de port en argument\n");
         return -1;

@@ -16,9 +16,10 @@ public class Client{
             rq.recvReplyGAME();
             while(rq.requestBeforeGame()){
             }
+            MulticastSocket mso=new MulticastSocket(rq.getPortMulticast());
             Runnable run1 = ()->{
                 try{
-                    MulticastSocket mso=new MulticastSocket(rq.getPortMulticast());
+                    
                     mso.joinGroup(InetAddress.getByName(rq.getIpMulticast()));
                     byte[]data=new byte[250];
                     DatagramPacket paquet=new DatagramPacket(data,data.length);
@@ -35,13 +36,17 @@ public class Client{
                             System.out.println("Message multicast reçu non conforme : " + message);
                         }
                     }
-                }catch(Exception e){
+                }
+                catch(SocketException e){
+                }
+                catch(Exception e){
 				    System.out.println(e);
                 }
             };
+             DatagramSocket dso=new DatagramSocket(Integer.valueOf(args[0]));
              Runnable run2 = ()->{
                 try{
-                    DatagramSocket dso=new DatagramSocket(Integer.valueOf(args[0]));
+                   
                     byte[]data=new byte[250];
                     DatagramPacket paquet=new DatagramPacket(data,data.length);
                     while(true){
@@ -53,7 +58,11 @@ public class Client{
                             System.out.println("Message privé reçu non conforme : " + message);
                         }
                     }
-                }catch(Exception e){
+                }
+                catch(SocketException e){
+				    
+                }
+                catch(Exception e){
 				    System.out.println(e);
                 }
             };
@@ -62,9 +71,15 @@ public class Client{
 			t1.start();
             t2.start();
             rq.recvReplyPOSIT();
-            while(true){
-                rq.requestDuringGame();
+            while(rq.requestDuringGame()){
+                
             }
+            br.close(); 
+            pw.close();
+            mso.close();
+            dso.close();
+            t1.interrupt();
+            t2.interrupt();
         } catch(Exception e){
             e.printStackTrace();
         }

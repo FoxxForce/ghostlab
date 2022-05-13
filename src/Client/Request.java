@@ -68,13 +68,13 @@ public class Request{
             String req = new String(buf);
             if(req.equals("UPMOV") || req.equals("RIMOV") || req.equals("LEMOV") || req.equals("DOMOV")){
                 sendRequestMOV(req);
-                recvReplyMOV();
+                return recvReplyMOV();
             }else if(req.equals("MALL?")){
                 sendRequestMALL();
-                recvReplyMALL();
+                return recvReplyMALL();
             }else if(req.equals("SEND?")){
                 sendRequestSEND();
-                recvReplySEND();
+                return recvReplySEND();
                 
             }else{
                 System.out.println("Commande non reconnue");
@@ -200,7 +200,7 @@ public class Request{
         }
     }
 
-    public void recvReplyMOV() throws Exception{
+    public boolean recvReplyMOV() throws Exception{
         char[] buf = new char[21];
         br.read(buf,0,21);
         String req = new String(buf);
@@ -214,9 +214,13 @@ public class Request{
             String p = req.substring(14,18);
             System.out.println("Fantome attrapé ! Vous vous êtes déplacé en position x = "+x+", y = "+y+
             " et vous récupérez "+p+" points !");
+        }else if(req.substring(0,8).equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
         }else{
-            System.out.println("Erreur recvReplyMOV" + req);
+            System.out.println("Erreur recvReplyMOV " + req);
         }
+        return true;
     }
 
     public void recvReplyNEWPL() throws Exception{
@@ -352,20 +356,25 @@ public class Request{
         }
     }
 
-    public void recvReplyMALL() throws Exception{
+    public boolean recvReplyMALL() throws Exception{
         char[] buf = new char[8];
         br.read(buf,0,8);
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
         }
+        else if(req.equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }
         if(!req.equals("MALL!***")){
             System.out.println("Erreur recvReplyMALL" + req);
         }
+        return true;
 
     }
 
-    public void recvReplySEND() throws Exception{
+    public boolean recvReplySEND() throws Exception{
         char[] buf = new char[8];
         br.read(buf,0,8);
         String req = new String(buf);
@@ -378,9 +387,14 @@ public class Request{
         else if(req.equals("NSEND***")){
             System.out.println("Le message n'a pas pu être envoyé");
         }
+        else if(req.equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }
         else{
             System.out.println("Erreur recvReplySEND " + req);
         }
+        return true;
 
     }
 }
