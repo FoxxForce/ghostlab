@@ -14,7 +14,16 @@ struct player * create_player(char id[9],char port [5]){
      p->port[4]='\0';
     
      p->ready = 0;
+     p->items[0] = 0;
+     p->items[1] = 0;
+     p->items[2] = 0;
      return p;
 
 }
 
+int give_item(player * p){
+    srand(time(NULL));
+    int n = rand() % 3;
+    p->items[n] += 1;
+    return n;
+}

@@ -2,6 +2,7 @@
 #define PLAYER_H
 
 #include <arpa/inet.h>
+#include <time.h>
 
 typedef struct player player;
 struct player
@@ -12,9 +13,10 @@ struct player
     char y[4];
     char score[5];
     char ip[16];
+    int items[3]; //item[0] : Bonus items[1] : Téléporation items[2] : Piège
     int ready;
 };
 
 player * create_player(char id[9],char port [5]);
-
+int give_item(player * p);
 #endif // PLAYER

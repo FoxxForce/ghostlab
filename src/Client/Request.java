@@ -51,6 +51,9 @@ public class Request{
             }else if(req.equals("REGIS")){
                 sendRequestREGIS();
                 recvReplyREGIS();
+            }else if(req.equals("ITMON")){
+                sendRequestITMON();
+                recvReplyITMON();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -76,6 +79,9 @@ public class Request{
                 sendRequestSEND();
                 return recvReplySEND();
                 
+            }else if(req.equals("ITEM?")){
+                sendRequestITEM();
+                return recvReplyITEM();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -178,8 +184,16 @@ public class Request{
         os.write(message);
         os.flush();
     }
+
+    public void sendRequestITMON(){
+        pw.print("ITMON***");
+        pw.flush();
+    }
     
-    
+    public void sendRequestITEM() throws Exception{
+        pw.print("ITEM?***");
+        pw.flush();
+    }
     public void recvReplySTART() throws Exception{
         System.out.println("En attente que la partie commence");
         char[] buf = new char[39];
@@ -341,7 +355,21 @@ public class Request{
             System.out.println("Erreur recvReplyLIST" + req + req.length());
         }
     }
-
+    public void recvReplyITMON() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.equals("ITMOK***")){
+            System.out.println("Le mode ITEMS activé !");
+        }else if(req.equals("DUNNO***")){
+            System.out.println("Vous n'avez pas le droit d'activer le mode ITEMS ou vous n'est pas inscrit dans une partie.");
+        }else{
+             System.out.println("Erreur recvReplyITMON" + req);
+        }
+    }
     public void recvReplyPOSIT() throws Exception{
         char[] buf = new char[25];
         br.read(buf,0,25);
@@ -396,5 +424,28 @@ public class Request{
         }
         return true;
 
+    }
+
+    public boolean recvReplyITEM() throws Exception{
+        char[] buf = new char[14];
+        br.read(buf,0,14);
+        String req = new String(buf);
+        if(Client.VERB){
+                System.out.println(req);
+        }
+        if(req.substring(0,6).equals("ITEM! ")){
+            byte nbBON = (byte) buf[6];
+            byte nbTEL = (byte) buf[8];
+            byte nbTRA = (byte) buf[10];
+            System.out.println("BON (bonus) : " + nbBON + " TEL (téléporteurs) : " + nbTEL + " TRA (pièges): " + nbTRA);
+        }else if(req.substring(0,8).equals("ITOFF***")){
+            System.out.println("Le mode ITEM n'est pas activé.");
+        }else if(req.substring(0,8).equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyITEM " + req);
+        }
+        return true;
     }
 }
