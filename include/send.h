@@ -31,5 +31,6 @@ int up_move(game *game, player * p, char *d);
 int down_move(game *game, player * p, char *d);
 int left_move(game *game, player * p, char *d);
 int right_move(game *game, player * p, char *d);
+int send_endgame(game* game);
 
 #endif //SEND

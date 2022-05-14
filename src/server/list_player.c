@@ -153,5 +153,20 @@ int ready(list_player *l)
     return 1;
 }
 
+player * get_winner(list_player *l)
+{
+    list_player *winner= l->next;
+    list_player *courant= l->next;
+    while (courant != NULL)
+    {
+        if(atoi(winner->p->score) < atoi(courant->p->score)){
+            winner = courant;
+        }
+        courant = courant->next;
+    }
+
+    return winner->p;
+}
+
 
 

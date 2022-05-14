@@ -47,5 +47,6 @@ player * get_player(list_player *l, char *id);
 
 int ready(list_player *l);
 int exists_player(list_player *l, char *id);
+player * get_winner(list_player *l);
 
 #endif //LIST_PLAYER
