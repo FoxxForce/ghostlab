@@ -31,6 +31,10 @@ public class Client{
                         }
                         else if(message.substring(0,6).equals("SCORE ")){
                             System.out.println("Fantome attrapé ! - " + message.substring(6, 14) + " : "+ "score =" + message.substring(14, 19) + " x ="+message.substring(19, 23) + " y ="+message.substring(23, 27) );
+                        }else if(message.substring(0,6).equals("ENDGA ")){
+                            System.out.println("Partie terminée ! Le vainqueur est : "
+                                                +message.substring(6,14)
+                                                +" avec "+message.substring(15,19)+" points !");
                         }
                         else{
                             System.out.println("Message multicast reçu non conforme : " + message);
