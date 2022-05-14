@@ -460,6 +460,31 @@ int send_udp(char * ip, char * port, char * message){
     return 0;
 }
 
+int send_endgame(game* game){
+    list_player *plys = game->players;
+    printf("test endgame1\n");
+    player* winner = get_winner(plys);
+    printf("test endgame2\n");
+    char message[22];
+    int position = 0;
+    memcpy(message+position, "ENDGA ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, winner->id, sizeof(char)*8);
+    position += sizeof(char)*8;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position, winner->score, sizeof(char)*4);
+    position += sizeof(char)*4;
+    memcpy(message+position,"+++", sizeof(char)*3);
+    position += sizeof(char)*3;
+    message[position] = '\0';
+    printf("3 %s\n",message);
+    if(send_udp(game->ip, game->port, message)==-1){
+        perror("error send");
+        return -1;
+    }
+}
+
 int send_messa(char * ip, char * port, char *id, char * mess){
     char message[strlen(mess)+18];
     int position = 0;
@@ -678,9 +703,12 @@ int send_move(game* game, player* p, int socket, char* message){
         memcpy(buff+ind, "***", sizeof(char)*3);
         ind += sizeof(char)*3;
         if (send(socket,buff,ind,0)==-1){
-            perror("error send");
-            return -1;
-            } 
+                perror("error send");
+                return -1;
+        }
+        if(game->labyrinth->nb_ghosts == 0){
+            send_endgame(game);
+        }
     }
     printf("\n");
     print_labyrinth(game->labyrinth);
