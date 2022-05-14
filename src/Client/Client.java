@@ -26,6 +26,9 @@ public class Client{
                     while(true){
                         mso.receive(paquet);
                         String message = new String(paquet.getData(),0,paquet.getLength());
+                        if(VERB){
+                            System.out.println(message);
+                        }
                         if(message.substring(0,6).equals("MESSA ")){
                             System.out.println("Message multicast - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3));
                         }
@@ -35,6 +38,9 @@ public class Client{
                             System.out.println("Partie terminée ! Le vainqueur est : "
                                                 +message.substring(6,14)
                                                 +" avec "+message.substring(15,19)+" points !");
+                        }
+                        else if(message.substring(0,6).equals("OBTAI ")){
+                            System.out.println("Objet obtenu ! - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3) );
                         }
                         else{
                             System.out.println("Message multicast reçu non conforme : " + message);

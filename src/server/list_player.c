@@ -81,7 +81,19 @@ player * get_player(list_player *l, char *id)
 
     return courant->p;
 }
+player * get_head_player(list_player *l)
+{
+    list_player *courant = l->next;
+    if(courant==NULL){
+        return NULL;
+    }
+    while (courant->next != NULL)
+    {
+        courant = courant->next;
+    }
 
+    return courant->p;
+}
 int delete_player(list_player *l, char *id)
 {
     list_player *precedant = l;
@@ -100,6 +112,7 @@ int delete_player(list_player *l, char *id)
     free(courant);
     return 0;
 }
+
 
 int exists_player(list_player *l, char *id)
 {

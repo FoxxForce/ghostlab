@@ -7,7 +7,7 @@ labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f){
     } 
     labyrinth->h = h;
     labyrinth->w = w;
-    labyrinth->nb_ghosts = 0;
+    labyrinth->nb_ghosts = f;
     labyrinth->laby = malloc(sizeof(char *)*h);
     if(labyrinth->laby==NULL){
         return NULL;
@@ -80,20 +80,28 @@ void generation(struct cellule c, struct labyrinth * labyrinth){
     }
 }
 
-void put_ghost(labyrinth * labyrinth, int nb_ghosts){
-    printf("%d\n", nb_ghosts);
+
+
+void put_in_labyrinth(labyrinth * labyrinth, int nb, char obj){
     srand(time(NULL));
     int x;
     int y;
-    for(int i=0; i<nb_ghosts; i++){
+    for(int i=0; i<nb; i++){
         do{
             x = rand() % labyrinth->h;
             y = rand() % labyrinth->w;
         }
         while(labyrinth->laby[x][y]!=EMPTY);
-        labyrinth->laby[x][y] = GHOST;
+        labyrinth->laby[x][y] = obj;
     }
-    labyrinth->nb_ghosts = nb_ghosts;
+}
+
+void put_ghost(labyrinth * labyrinth, int nb_ghosts){
+    put_in_labyrinth(labyrinth, nb_ghosts, GHOST);
+}
+
+void put_item(labyrinth * labyrinth, int nb_items){
+    put_in_labyrinth(labyrinth, nb_items, ITEM);
 }
 
 void print_labyrinth(labyrinth * labyrinth){
@@ -115,6 +123,7 @@ int position_player(labyrinth * labyrinth, player * p){
     sprintf(p->x, "%03d", x);
     sprintf(p->y, "%03d", y);
 }
+
 
 
 

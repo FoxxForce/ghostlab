@@ -116,6 +116,34 @@ void * connexion(void *info){
                 }
                 registered = 0;
             }
+        } 
+        else if(strcmp(message, "ITMON***")==0){
+            if(registered==0){
+                if (send(socket_client,"DUNNO***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+            else{
+                pthread_mutex_lock(&lock);
+                game * g = get_game(games_no_start, registered);
+                player * head = get_head_player(g->players);
+                pthread_mutex_unlock(&lock);
+                if(strncmp(id_player, head->id, 8)!=0 ){
+                    if(send(socket_client,"DUNNO***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                    continue;
+                }else{
+                    g->items = 1;
+                     if(send(socket_client,"ITMOK***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }
+                
+            }
         }
         else if(strcmp(message, "START***")==0){
 
@@ -136,6 +164,9 @@ void * connexion(void *info){
     if(ready(game_play->players)){
         pthread_mutex_lock(&lock);
         delete_game(games_no_start, registered, 0);
+        if(game_play->items){
+            put_item(game_play->labyrinth, (game_play->labyrinth->h*game_play->labyrinth->w)/20);
+        }
         pthread_mutex_unlock(&lock);
         write(game_play->pipes[1],"",1);
     }else{
@@ -152,6 +183,7 @@ void * connexion(void *info){
     
     while(strcmp(message, "IQUIT***")){
         int recu = recv(socket_client, message, 250, 0);
+        printf("%d\n", game_play->labyrinth->nb_ghosts);
         if(recu<=0){
             perror("error recv");
             return NULL;
@@ -230,6 +262,18 @@ void * connexion(void *info){
                 return NULL;
             }else{
                 if(send(socket_client,"MALL!***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+        }else if(strcmp(message, "ITEM?***")==0){
+            if(game_play->items){
+                if(send_item(player, socket_client)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else{
+                if(send(socket_client,"ITOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
