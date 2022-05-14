@@ -686,29 +686,28 @@ int send_move(game* game, player* p, int socket, char* message){
             return -1;
         }
     }else{
-        if(game->labyrinth->nb_ghosts == 0){
-            send_endgame(game);
-        }else{
-            char buff[21];
-            int ind = 0;
-            memcpy(buff+ind, "MOVEF ", sizeof(char)*6);
-            ind += sizeof(char)*6;
-            memcpy(buff+ind, p->x, sizeof(char)*3);
-            ind += sizeof(char)*3;
-            memcpy(buff+ind, " ", sizeof(char));
-            ind += sizeof(char);
-            memcpy(buff+ind, p->y, sizeof(char)*3);
-            ind += sizeof(char)*3;
-            memcpy(buff+ind, " ", sizeof(char));
-            ind += sizeof(char);
-            memcpy(buff+ind, p->score, sizeof(char)*4);
-            ind += sizeof(char)*4;
-            memcpy(buff+ind, "***", sizeof(char)*3);
-            ind += sizeof(char)*3;
-            if (send(socket,buff,ind,0)==-1){
+        char buff[21];
+        int ind = 0;
+        memcpy(buff+ind, "MOVEF ", sizeof(char)*6);
+        ind += sizeof(char)*6;
+        memcpy(buff+ind, p->x, sizeof(char)*3);
+        ind += sizeof(char)*3;
+        memcpy(buff+ind, " ", sizeof(char));
+        ind += sizeof(char);
+        memcpy(buff+ind, p->y, sizeof(char)*3);
+        ind += sizeof(char)*3;
+        memcpy(buff+ind, " ", sizeof(char));
+        ind += sizeof(char);
+        memcpy(buff+ind, p->score, sizeof(char)*4);
+        ind += sizeof(char)*4;
+        memcpy(buff+ind, "***", sizeof(char)*3);
+        ind += sizeof(char)*3;
+        if (send(socket,buff,ind,0)==-1){
                 perror("error send");
                 return -1;
-                }
+        }
+        if(game->labyrinth->nb_ghosts == 0){
+            send_endgame(game);
         }
     }
     printf("\n");
