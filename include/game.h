@@ -16,6 +16,7 @@ struct game
     char ip[16];
     char port[5];
     pthread_mutex_t lock;
+    int items;
     int pipes[2];
     //Ajouter une liste de joueur
 };

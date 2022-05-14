@@ -27,13 +27,15 @@ struct cellule
 };
 static const char GHOST = '2';
 static const char WALL = '1';
+static const char ITEM = 'I';
 static const char EMPTY = ' ';
 
 labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f);
 void generation(struct cellule c, struct labyrinth * labyrinth);
 void put_ghost(labyrinth * labyrinth, int nb_ghosts);
 void print_labyrinth(labyrinth * labyrinth);
-
+void put_in_labyrinth(labyrinth * labyrinth, int nb, char obj);
+void put_item(labyrinth * labyrinth, int nb_items);
 void free_labyrinth(labyrinth * labyrinth);
 int position_player(labyrinth * labyrinth, player * p);
 #endif // LABYRINTH

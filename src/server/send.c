@@ -407,7 +407,29 @@ int send_score(char * ip, char *port, player *p){
     memcpy(message+position,"+++", sizeof(char)*3);
     position += sizeof(char)*3;
     message[position] = '\0';
-     printf("1 %d\n", position);
+    return send_udp(ip, port, message);
+}
+
+int send_obtai(char * ip, char *port, player *p, int item){
+    char message[22];
+    int position = 0;
+    memcpy(message+position,"OBTAI ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, p->id, sizeof(char)*8);
+    position += sizeof(char)*8;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    if(item==0){
+        memcpy(message+position, "BON", sizeof(char)*3);
+    }else if(item==1){
+        memcpy(message+position, "TEL", sizeof(char)*3);
+    }else{
+        memcpy(message+position, "TRA", sizeof(char)*3);
+    }
+    position += sizeof(char)*3;
+    memcpy(message+position,"+++", sizeof(char)*3);
+    position += sizeof(char)*3;
+    message[position] = '\0';
     return send_udp(ip, port, message);
 }
 
@@ -499,6 +521,10 @@ int up_move(game * game, player * p, char *d){
             game->labyrinth->nb_ghosts--;
             send_score(game->ip, game->port, p);
         }
+        if(game->labyrinth->laby[x-i][y]==ITEM){
+            game->labyrinth->laby[x-i][y] = EMPTY;
+            send_obtai(game->ip, game->port, p, give_item(p));
+        }
     }
     sprintf(p->x, "%03d", x-i+1);
     game->labyrinth->laby[x-i+1][y] = '3';
@@ -526,6 +552,10 @@ int down_move(game *game, player * p, char *d){
             game->labyrinth->laby[x+i][y] = EMPTY;
             game->labyrinth->nb_ghosts--;
             send_score(game->ip, game->port, p);
+        }
+        if(game->labyrinth->laby[x+i][y]==ITEM){
+            game->labyrinth->laby[x+i][y] = EMPTY;
+            send_obtai(game->ip, game->port, p, give_item(p));
         }
     }
     sprintf(p->x, "%03d", x+i-1);
@@ -555,6 +585,10 @@ int left_move(game * game, player * p, char *d){
             game->labyrinth->nb_ghosts--;
             send_score(game->ip, game->port, p);
         }
+        if(game->labyrinth->laby[x][y-i]==ITEM){
+            game->labyrinth->laby[x][y-i] = EMPTY;
+            send_obtai(game->ip, game->port, p, give_item(p));
+        }
     }
     sprintf(p->y, "%03d", y-i+1);
     game->labyrinth->laby[x][y-i+1]='3';
@@ -582,6 +616,10 @@ int right_move(game *game, player * p, char *d){
             game->labyrinth->laby[x][y+i] = EMPTY;
             game->labyrinth->nb_ghosts--;
             send_score(game->ip, game->port, p);
+        }
+        if(game->labyrinth->laby[x][y+i]==ITEM){
+            game->labyrinth->laby[x][y+i] = EMPTY;
+            send_obtai(game->ip, game->port, p, give_item(p));
         }
     }
     sprintf(p->y, "%03d", y+i-1);
@@ -646,5 +684,29 @@ int send_move(game* game, player* p, int socket, char* message){
     }
     printf("\n");
     print_labyrinth(game->labyrinth);
+    return 0;
+}
+
+int send_item(player * p, int socket){
+    char message[15];
+    int position = 0;
+    memcpy(message+position,"ITEM! ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, &p->items[0], sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position, &p->items[1], sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position,&p->items[2], sizeof(uint8_t));
+    position += sizeof(uint8_t);
+    memcpy(message+position,"***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    if (send(socket,message,position,0)==-1){
+        perror("error send");
+        return -1;
+    }
     return 0;
 }

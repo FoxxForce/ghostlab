@@ -26,11 +26,17 @@ public class Client{
                     while(true){
                         mso.receive(paquet);
                         String message = new String(paquet.getData(),0,paquet.getLength());
+                        if(VERB){
+                            System.out.println(message);
+                        }
                         if(message.substring(0,6).equals("MESSA ")){
                             System.out.println("Message multicast - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3));
                         }
                         else if(message.substring(0,6).equals("SCORE ")){
                             System.out.println("Fantome attrapé ! - " + message.substring(6, 14) + " : "+ "score =" + message.substring(14, 19) + " x ="+message.substring(19, 23) + " y ="+message.substring(23, 27) );
+                        }
+                        else if(message.substring(0,6).equals("OBTAI ")){
+                            System.out.println("Objet obtenu ! - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3) );
                         }
                         else{
                             System.out.println("Message multicast reçu non conforme : " + message);

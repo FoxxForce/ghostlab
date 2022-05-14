@@ -9,6 +9,7 @@ struct game * create_game(uint8_t num, player * p, char *ip, char * port ){
     if(g==NULL){
         return NULL;
     }
+    g->items = 0;
     g->num = num;
     g->nb_player = 1;
     strcpy(g->ip, "###############");
