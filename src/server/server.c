@@ -209,7 +209,6 @@ void * connexion(void *info){
     position_player(game_play->labyrinth, player);
     send_posit(socket_client, player);
     
-    struct player* hd = get_head_player(game_play->players);
     while(strcmp(message, "IQUIT***")){
         int recu = recv(socket_client, message, 250, 0);
         if(recu<=0){
@@ -326,8 +325,8 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "KILLF", 5)==0){
-            if(hd->cheat){
-                if(send_killf(game_play,hd,socket_client)==-1){
+            if(player->cheat){
+                if(send_killf(game_play,player,socket_client)==-1){
                     perror("error send");
                     return NULL;
                 }
@@ -338,7 +337,7 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "LABSH", 5)==0){
-            if(hd->cheat){
+            if(player->cheat){
                 if(send_labsh(game_play,socket_client)==-1){
                     perror("error send");
                     return NULL;
