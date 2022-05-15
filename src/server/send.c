@@ -778,3 +778,56 @@ int send_ittel(int socket, player *p, game * g, char *message){
     }
     return 0;
 }
+
+int send_FGONE(char * ip, char *port, player *p){
+    char message[22];
+    int position = 0;
+    memcpy(message+position,"FGONE ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, p->id, sizeof(char)*8);
+    position += sizeof(char)*8;
+    memcpy(message+position," ", sizeof(char));
+    position += sizeof(char);
+    memcpy(message+position, p->score, sizeof(char)*4);
+    position += sizeof(char)*4;
+    memcpy(message+position,"+++", sizeof(char)*3);
+    position += sizeof(char)*3;
+    message[position] = '\0';
+    return send_udp(ip, port, message);
+}
+
+int send_killf(game* game, player* player, int socket){
+    labyrinth* lab = game->labyrinth;
+    int nbFantIni = lab->nb_ghosts;
+    int score = atoi(player->score);
+    for(int i = 0; i<lab->h; i++){
+        for(int j = 0; j<lab->w; j++){
+            if(lab->laby[i][j] == GHOST){
+                lab->laby[i][j] = EMPTY;
+            }
+        }
+    }
+    lab->nb_ghosts = 0;
+    score = nbFantIni*50;
+    sprintf(player->score, "%04d", score);
+    char buff[22];
+    int ind = 0;
+    memcpy(buff+ind, "KILAL ", sizeof(char)*6);
+    ind += sizeof(char)*6;
+    memcpy(buff+ind, player->id, sizeof(char)*8);
+    ind += sizeof(char)*8;
+    memcpy(buff+ind, " ", sizeof(char));
+    ind += sizeof(char);
+    memcpy(buff+ind, player->score, sizeof(char)*4);
+    ind += sizeof(char)*4;
+    memcpy(buff+ind, "***", sizeof(char)*3);
+    ind += sizeof(char)*3;
+    if (send(socket,buff,ind,0)==-1){
+        perror("error send");
+        return -1;
+    }
+    send_FGONE(game->ip,game->port,player);
+    if(lab->nb_ghosts == 0){
+        send_endgame(game);
+    }
+}

@@ -54,6 +54,9 @@ public class Request{
             }else if(req.equals("ITMON")){
                 sendRequestITMON();
                 recvReplyITMON();
+            }else if(req.equals("CHEAT")){
+                sendRequestCHEAT();
+                recvReplyCHEAT();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -78,13 +81,15 @@ public class Request{
             }else if(req.equals("SEND?")){
                 sendRequestSEND();
                 return recvReplySEND();
-                
             }else if(req.equals("ITEM?")){
                 sendRequestITEM();
                 return recvReplyITEM();
             }else if(req.equals("ITTEL")){
                 sendRequestITTEL();
                 return recvReplyITTEL();
+            }else if(req.equals("KILLF")){
+                sendRequestKILLF();
+                return recvReplyKILLF();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -225,6 +230,16 @@ public class Request{
             y = "0" + y;
         }
         pw.print("ITTEL " + x.substring(0, 3) + " " + y.substring(0, 3) +"***");
+        pw.flush();
+    }
+
+    public void sendRequestCHEAT(){
+        pw.print("CHEAT***");
+        pw.flush();
+    }
+
+    public void sendRequestKILLF(){
+        pw.print("KILLF***");
         pw.flush();
     }
 
@@ -404,6 +419,7 @@ public class Request{
              System.out.println("Erreur recvReplyITMON" + req);
         }
     }
+
     public void recvReplyPOSIT() throws Exception{
         char[] buf = new char[25];
         br.read(buf,0,25);
@@ -503,6 +519,42 @@ public class Request{
             return false;
         }else{
             System.out.println("Erreur recvReplyITEM " + req);
+        }
+        return true;
+    }
+
+    public void recvReplyCHEAT() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.equals("CHTOK***")){
+            System.out.println("Le mode CHEAT est activé !");
+        }else if(req.equals("DUNNO***")){
+            System.out.println("Vous n'avez pas le droit d'activer le mode CHEAT ou vous n'est pas inscrit dans une partie.");
+        }else{
+             System.out.println("Erreur recvReplyCHEAT" + req);
+        }
+    }
+
+    public boolean recvReplyKILLF() throws Exception{
+        char[] buf = new char[22];
+        br.read(buf,0,22);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.substring(0,5).equals("KILAL")){
+            System.out.println("Tricheur ! Vous avez tué tous les fantomes et obtenez "+req.substring(15,19)+" points.");
+        }else if(req.substring(0,8).equals("CHTOF***")){
+            System.out.println("Vous ne possédez pas le mode triche.");
+        }else if(req.substring(0,8).equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+             System.out.println("Erreur recvReplyKILLF" + req);
         }
         return true;
     }

@@ -14,6 +14,7 @@ struct player
     char score[5];
     char ip[16];
     int items[3]; //item[0] : Bonus | items[1] : Téléporteur | items[2] : Piège
+    int cheat;
     int ready;
 };
 

@@ -145,6 +145,34 @@ void * connexion(void *info){
                 
             }
         }
+        else if(strcmp(message, "CHEAT***")==0){
+            if(registered==0){
+                if (send(socket_client,"DUNNO***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+            else{
+                pthread_mutex_lock(&lock);
+                game * g = get_game(games_no_start, registered);
+                player * head = get_head_player(g->players);
+                pthread_mutex_unlock(&lock);
+                if(strncmp(id_player, head->id, 8)!=0 ){
+                    if(send(socket_client,"DUNNO***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                    continue;
+                }else{
+                    head->cheat = 1;
+                    if(send(socket_client,"CHTOK***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }
+                
+            }
+        }
         else if(strcmp(message, "START***")==0){
 
         }
@@ -292,6 +320,19 @@ void * connexion(void *info){
                 }
             }else{
                 if(send(socket_client,"ITOFF***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+        }else if(strncmp(message, "KILLF", 5)==0){
+            struct player* hd = get_head_player(game_play->players);
+            if(hd->cheat){
+                if(send_killf(game_play,hd,socket_client)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else{
+                if(send(socket_client,"CHTOF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
