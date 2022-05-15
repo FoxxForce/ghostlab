@@ -938,16 +938,18 @@ int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
     return 0;
 }
 
-int send_gobye(int socket, player * p, list_player* listPlayer, pthread_mutex_t lock){
+int send_gobye(int socket, player * p, game* game, pthread_mutex_t lock){
     if(send(socket,"GOBYE***",8,0)==-1){
         perror("error send");
         return -1;
     }
     pthread_mutex_lock(&lock);
-    if (delete_player(listPlayer, p->id)==-1){
+    list_player * players = game->players;
+    if (delete_player(players, p->id)==-1){
         perror("error delete");
         return -1;
     }
+    game->nb_player -= 1;
     pthread_mutex_unlock(&lock);
     close(socket);
     return 0;

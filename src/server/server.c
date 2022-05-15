@@ -375,7 +375,7 @@ void * connexion(void *info){
         }
     }
     /*Quand on sort de la boucle car on a reçu IQUIT*/
-      if(send_gobye(socket_client,player,game_play->players,lock)==-1){
+      if(send_gobye(socket_client,player,game_play,lock)==-1){
         perror("error send");
         return NULL;
       }
