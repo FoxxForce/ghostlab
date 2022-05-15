@@ -87,6 +87,9 @@ public class Request{
             }else if(req.equals("ITTEL")){
                 sendRequestITTEL();
                 return recvReplyITTEL();
+            }else if(req.equals("ITBON")){
+                sendRequestITBON();
+                return recvReplyITBON();
             }else if(req.equals("KILLF")){
                 sendRequestKILLF();
                 return recvReplyKILLF();
@@ -204,6 +207,11 @@ public class Request{
     
     public void sendRequestITEM() throws Exception{
         pw.print("ITEM?***");
+        pw.flush();
+    }
+
+    public void sendRequestITBON() throws Exception{
+        pw.print("ITBON***");
         pw.flush();
     }
 
@@ -481,7 +489,6 @@ public class Request{
             System.out.println("Erreur recvReplySEND " + req);
         }
         return true;
-
     }
 
     public boolean recvReplyITEM() throws Exception{
@@ -507,6 +514,34 @@ public class Request{
         return true;
     }
 
+    public boolean recvReplyITBON() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.equals("BNSOK***")){
+            System.out.println("Le bonus a été activé !");
+        }
+        else if(req.equals("NOITM***")){
+            System.out.println("Vous ne possèdez pas d'objet TEL");
+        }
+        else if(req.equals("ITOFF***")){
+            System.out.println("Le mode ITEM n'est pas activé");
+        }
+        else if(req.equals("DUNNO***")){
+            System.out.println("Vous avez déjà un bonus activé.");
+        }
+        else if(req.equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }
+        else{
+            System.out.println("Erreur recvReplySEND " + req);
+        }
+        return true;
+    }
     public boolean recvReplyITTEL() throws Exception{
         char[] buf = new char[16];
         br.read(buf,0,16);
@@ -521,7 +556,7 @@ public class Request{
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("Vous ne pouvez pas vous téléporter à cet endroit");
         }else if(req.substring(0,8).equals("ITOFF***")){
-            System.out.println("Le mode ITEM n'est pas activé.");
+            System.out.println("Le mode ITEM n'est pas activé");
         }else if(req.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;

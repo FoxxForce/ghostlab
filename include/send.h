@@ -37,5 +37,6 @@ int send_ittel(int socket, player *p,  game * g, char *message);
 int send_killf(game* game, player* player, int socket);
 int send_FGONE(char * ip, char *port, player *p);
 int send_labsh(game* game, int socket);
+int send_itbon(int socket, player * p);
 
 #endif //SEND
