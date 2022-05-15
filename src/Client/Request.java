@@ -99,6 +99,9 @@ public class Request{
             }else if(req.equals("GLIS?")){
                 sendRequestGLIS();
                 recvReplyGlis();
+            }else if(req.equals("IQUIT")){
+                sendRequestIQUIT();
+                recvReplyIQUIT();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -264,6 +267,11 @@ public class Request{
 
     public void sendRequestLABSH(){
         pw.print("LABSH***");
+        pw.flush();
+    }
+
+    public void sendRequestIQUIT(){
+        pw.print("IQUIT***");
         pw.flush();
     }
 
@@ -657,4 +665,24 @@ public class Request{
         }
         return true;
     }
+
+    public void recvReplyIQUIT() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        else if(req.equals("GOBYE***")){
+            System.out.println("vous avez quitté la partie");
+            
+        }
+        else{
+            System.out.println("Erreur recvReplyIQUIT" + req);
+        }
+        
+    
+    }
+
+
 }
