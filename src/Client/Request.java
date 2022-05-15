@@ -444,16 +444,18 @@ public class Request{
         if(req.substring(0,5).equals("GLIS!")){
             byte nbPlayers = (byte) buf[6];
             System.out.println("Il y a actuellement "+nbPlayers+" joueurs dans la partie courante.");
-            buf = new char[31*nbPlayers];
-            br.read(buf,0,31*nbPlayers);
+            buf = new char[30*nbPlayers+1];
+            br.read(buf,0,30*nbPlayers+1);
             StringBuffer message = new StringBuffer();
             if(Client.VERB){
                 System.out.println(req + message);
             }
-            message.append(buf, 0, 31*nbPlayers);
-            for(int i=0; i<nbPlayers; i++){
-                System.out.println(message.substring(6+31*i,27+31*i));
+            message.append(buf, 0, 30*nbPlayers+1);
+            for(int i=0; i<nbPlayers*30+1-30; i+=30){
+                System.out.println(message.substring(i+6,i+27));
             }
+           
+            
         }else if(req.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;

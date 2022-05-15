@@ -895,7 +895,7 @@ int send_itbon(int socket, player * p){
 }
 
 int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
-    char message[20*(game->nb_player+1)];
+    char message[50*(game->nb_player+1)];
     int position = 0;
     memcpy(message+position,"GLIS! ", sizeof(char)*6);
     position += sizeof(char)*6;
@@ -905,9 +905,9 @@ int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
     position += sizeof(uint8_t);
     memcpy(message+position, "***", sizeof(char)*3);
     position += sizeof(char)*3;
-    pthread_mutex_lock(&lock);
     
     list_player * players = game->players->next;
+    pthread_mutex_lock(&lock);
     for(int i=0; i<game->nb_player; i++){
         memcpy(message+position,"GPLYR ", sizeof(char)*6);
         position += sizeof(char)*6;
@@ -932,7 +932,7 @@ int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
     pthread_mutex_unlock(&lock);
     message[position] = '\0';
     if(send(socket, message, position, 0)==-1){
-        perror("error send");
+        perror("error sendplayers");
         return -1;
     }
     return 0;
