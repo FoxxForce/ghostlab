@@ -16,6 +16,7 @@ struct player
     int items[3]; //item[0] : Bonus | items[1] : Téléporteur | items[2] : Piège
     int cheat;
     int ready;
+    int bonus;
 };
 
 player * create_player(char id[9],char port [5]);

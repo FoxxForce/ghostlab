@@ -324,6 +324,25 @@ void * connexion(void *info){
                     return NULL;
                 }
             }
+        }else if(strcmp(message, "ITBON***")==0){
+            if(game_play->items){
+                if(player->items[0]==0){
+                    if(send(socket_client,"NOITM***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }else{
+                    if(send_itbon(socket_client, player)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }
+            }else{
+                if(send(socket_client,"ITOFF***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
         }else if(strncmp(message, "KILLF", 5)==0){
             if(player->cheat){
                 if(send_killf(game_play,player,socket_client)==-1){

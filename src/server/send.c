@@ -539,7 +539,10 @@ int up_move(game * game, player * p, char *d){
         }
         if(game->labyrinth->laby[x-i][y]==GHOST){
             b = 1;
-            score += 50;
+            score += 50*p->bonus;
+            if(p->bonus!=1){
+                p->bonus *= 2;
+            }
             sprintf(p->x, "%03d", x-i);
             sprintf(p->score, "%04d", score);
             game->labyrinth->laby[x-i][y] = EMPTY;
@@ -571,7 +574,10 @@ int down_move(game *game, player * p, char *d){
         }
         if(game->labyrinth->laby[x+i][y]==GHOST){
             b = 1;
-            score += 50;
+            score += 50*p->bonus;
+            if(p->bonus!=1){
+                p->bonus *= 2;
+            }
             sprintf(p->x, "%03d", x+i);
             sprintf(p->score, "%04d", score);
             game->labyrinth->laby[x+i][y] = EMPTY;
@@ -603,7 +609,10 @@ int left_move(game * game, player * p, char *d){
         }
         if(game->labyrinth->laby[x][y-i]==GHOST){
             b = 1;
-            score += 50;
+            score += 50*p->bonus;
+            if(p->bonus!=1){
+                p->bonus *= 2;
+            }
             sprintf(p->y, "%03d", y-i);
             sprintf(p->score, "%04d", score);
             game->labyrinth->laby[x][y-i] = EMPTY;
@@ -635,7 +644,10 @@ int right_move(game *game, player * p, char *d){
         }
         if(game->labyrinth->laby[x][y+i]==GHOST){
             b = 1;
-            score += 50;
+            score += 50*p->bonus;
+            if(p->bonus!=1){
+                p->bonus *= 2;
+            }
             sprintf(p->y, "%03d", y+i);
             sprintf(p->score, "%04d", score);
             game->labyrinth->laby[x][y+i] = EMPTY;
@@ -667,7 +679,7 @@ int send_move(game* game, player* p, int socket, char* message){
     }else if(strncmp(message, "LEMOV", 5)==0){
         ghost = left_move(game,p,dist);
     }
-
+    p->bonus = 1;
     if(ghost == 0){
         char buff[16];
         int ind = 0;
@@ -857,6 +869,23 @@ int send_labsh(game* game, int socket){
     memcpy(message+position,"***", sizeof(char)*3);
     position += sizeof(char)*3;
     if (send(socket,message,position,0)==-1){
+        perror("error send");
+        return -1;
+    }
+    return 0;
+}
+
+int send_itbon(int socket, player * p){
+    if(p->bonus!=1){
+        if(send(socket,"DUNNO***",8,0)==-1){
+                perror("error send");
+                return -1;
+        }
+        return 0;
+    }
+    p->bonus = 2;
+    p->items[0] -= 1;
+    if(send(socket,"BNSOK***",8,0)==-1){
         perror("error send");
         return -1;
     }
