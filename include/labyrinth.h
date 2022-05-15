@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "player.h"
-
+#include <string.h>
 
 
 typedef struct labyrinth labyrinth;
@@ -38,5 +38,6 @@ void put_in_labyrinth(labyrinth * labyrinth, int nb, char obj);
 void put_item(labyrinth * labyrinth, int nb_items);
 void free_labyrinth(labyrinth * labyrinth);
 int position_player(labyrinth * labyrinth, player * p);
+int teleport_player(labyrinth * labyrinth, player * p, char * x, char * y);
 #endif // LABYRINTH
 

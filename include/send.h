@@ -33,5 +33,6 @@ int left_move(game *game, player * p, char *d);
 int right_move(game *game, player * p, char *d);
 int send_item(player * p, int socket);
 int send_endgame(game* game);
+int send_ittel(int socket, player *p,  game * g, char *message);
 
 #endif //SEND
