@@ -13,7 +13,7 @@ struct player
     char y[4];
     char score[5];
     char ip[16];
-    int items[3]; //item[0] : Bonus items[1] : Téléporation items[2] : Piège
+    int items[3]; //item[0] : Bonus | items[1] : Téléporteur | items[2] : Piège
     int ready;
 };
 

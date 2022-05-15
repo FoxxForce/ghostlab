@@ -183,7 +183,6 @@ void * connexion(void *info){
     
     while(strcmp(message, "IQUIT***")){
         int recu = recv(socket_client, message, 250, 0);
-        printf("%d\n", game_play->labyrinth->nb_ghosts);
         if(recu<=0){
             perror("error recv");
             return NULL;
@@ -271,6 +270,25 @@ void * connexion(void *info){
                 if(send_item(player, socket_client)==-1){
                     perror("error send");
                     return NULL;
+                }
+            }else{
+                if(send(socket_client,"ITOFF***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+        }else if(strncmp(message, "ITTEL", 5)==0){
+            if(game_play->items){
+                if(player->items[1]==0){
+                    if(send(socket_client,"NOITM***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }else{
+                    if(send_ittel(socket_client, player, game_play, message)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
                 }
             }else{
                 if(send(socket_client,"ITOFF***",8,0)==-1){

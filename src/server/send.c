@@ -738,3 +738,43 @@ int send_item(player * p, int socket){
     }
     return 0;
 }
+
+int send_ittel(int socket, player *p, game * g, char *message){
+    if(p->items[1]==0){
+        if(send(socket,"NOITM***",8,0)==-1){
+            perror("error send");
+            return -1;
+        }
+    }else{
+        char x[4];
+        char y[4];
+        strncpy(x, message+6, 3);
+        x[3] = '\0';
+        strncpy(y, message+10, 3);
+        y[3] = '\0';
+        if(teleport_player(g->labyrinth, p, x, y)==-1){
+            if(send(socket,"DUNNO***",8,0)==-1){
+                perror("error send");
+                return -1;
+            }
+        }else{
+            int position = 0;
+            char mess[17];
+            memcpy(mess+position,"TELOK ", sizeof(char)*6);
+            position += sizeof(char)*6;
+            memcpy(mess+position,p->x, sizeof(char)*3);
+            position += sizeof(char)*3;
+            memcpy(mess+position," ", sizeof(char));
+            position += sizeof(char);
+            memcpy(mess+position,p->y, sizeof(char)*3);
+            position += sizeof(char)*3;
+            memcpy(mess+position,"***", sizeof(char)*3);
+            position += sizeof(char)*3;
+            if (send(socket,mess,position,0)==-1){
+                perror("error send");
+                return -1;
+            }
+        }
+    }
+    return 0;
+}

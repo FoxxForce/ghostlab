@@ -82,6 +82,9 @@ public class Request{
             }else if(req.equals("ITEM?")){
                 sendRequestITEM();
                 return recvReplyITEM();
+            }else if(req.equals("ITTEL")){
+                sendRequestITTEL();
+                return recvReplyITTEL();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -94,7 +97,7 @@ public class Request{
     public void sendRequestMALL(){
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez un message à envoyer à tous les joueurs :");
-        String message = in.nextLine() ;
+        String message = in.nextLine();
         pw.print("MALL? " + message+ "***");
         pw.flush();
     }
@@ -112,15 +115,16 @@ public class Request{
     public void sendRequestMOV(String req){
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez la distance à parcourir :");
-        String d = in.nextLine();
-        if(d.length()>3 || d.length()<0){
-            System.out.println("Erreur saisie de la distance, elle doit être au moins de taille 1 et au plus 3.");
-            return;
+
+        while(!in.hasNextInt()){
+            in.next();
+            System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
         }
+        String d = in.nextLine();
         while(d.length()<3){
             d = "0" + d;
         }
-        pw.print(req+" "+d+"***");
+        pw.print(req+" "+d.substring(0, 3) +"***");
         pw.flush();
     }
 
@@ -194,6 +198,36 @@ public class Request{
         pw.print("ITEM?***");
         pw.flush();
     }
+
+    public void sendRequestITTEL() throws Exception{
+        Scanner in = new Scanner(System.in);
+        
+        String x;
+        String y;
+        System.out.println("Entrez la coordonnée x de la destination :");
+        while(!in.hasNextInt()){
+            in.next();
+            System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
+        }
+        x = in.nextLine();
+        System.out.println("Entrez la coordonnée y de la destination :");
+        while(!in.hasNextInt()){
+            in.next();
+            System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
+        }    
+        y = in.nextLine();
+        
+        
+        while(x.length()<3){
+            x = "0" + x;
+        }
+        while(y.length()<3){
+            y = "0" + y;
+        }
+        pw.print("ITTEL " + x.substring(0, 3) + " " + y.substring(0, 3) +"***");
+        pw.flush();
+    }
+
     public void recvReplySTART() throws Exception{
         System.out.println("En attente que la partie commence");
         char[] buf = new char[39];
@@ -438,6 +472,30 @@ public class Request{
             byte nbTEL = (byte) buf[8];
             byte nbTRA = (byte) buf[10];
             System.out.println("BON (bonus) : " + nbBON + " TEL (téléporteurs) : " + nbTEL + " TRA (pièges): " + nbTRA);
+        }else if(req.substring(0,8).equals("ITOFF***")){
+            System.out.println("Le mode ITEM n'est pas activé.");
+        }else if(req.substring(0,8).equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyITEM " + req);
+        }
+        return true;
+    }
+
+    public boolean recvReplyITTEL() throws Exception{
+        char[] buf = new char[16];
+        br.read(buf,0,16);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.substring(0,6).equals("TELOK ")){
+            System.out.println("Vous vous êtes téléporté à la position x=" + req.substring(6, 9) + " y=" + req.substring(10, 13));
+        }else if(req.substring(0,8).equals("NOITM***")){
+            System.out.println("Vous ne possèdez pas d'objet TEL");
+        }else if(req.substring(0,8).equals("DUNNO***")){
+            System.out.println("Vous ne pouvez pas vous téléporter à cet endroit");
         }else if(req.substring(0,8).equals("ITOFF***")){
             System.out.println("Le mode ITEM n'est pas activé.");
         }else if(req.substring(0,8).equals("GOBYE***")){
