@@ -42,6 +42,11 @@ public class Client{
                         else if(message.substring(0,6).equals("OBTAI ")){
                             System.out.println("Objet obtenu ! - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3) );
                         }
+                        else if(message.substring(0,6).equals("FGONE ")){
+                            System.out.println("Un tricheur a eu tous les fantomes ! - " 
+                                                + message.substring(6, 14) 
+                                                + " obtient"+ message.substring(14, message.length()-3)+" points.");
+                        }
                         else{
                             System.out.println("Message multicast reçu non conforme : " + message);
                         }
