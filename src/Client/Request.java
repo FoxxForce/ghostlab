@@ -430,8 +430,8 @@ public class Request{
     }
 
     public void recvReplyGlis() throws Exception{
-        char[] buf = new char[12];
-        br.read(buf,0,12);
+        char[] buf = new char[10];
+        br.read(buf,0,10);
         String req = new String(buf);
         if(req.substring(0,5).equals("GLIS!")){
             byte nbPlayers = (byte) buf[6];
