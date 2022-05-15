@@ -831,3 +831,34 @@ int send_killf(game* game, player* player, int socket){
         send_endgame(game);
     }
 }
+
+int send_labsh(game* game, int socket){
+    labyrinth *lab = game->labyrinth;
+    char message[15+sizeof(char)*lab->h*lab->w];
+    int position = 0;
+    memcpy(message+position,"SHOW! ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    uint16_t h = htons(lab->h);
+    memcpy(message+position, &h, sizeof(uint16_t));
+    position += sizeof(uint16_t);
+    memcpy(message+position, " ", sizeof(char));
+    position += sizeof(char);
+    uint16_t w = htons(lab->w);
+    memcpy(message+position, &w, sizeof(uint16_t));
+    position += sizeof(uint16_t);
+    memcpy(message+position, " ", sizeof(char));
+    position += sizeof(char);
+
+    for(int i = 0; i<lab->h; i++){
+        memcpy(message+position, lab->laby[i], sizeof(char)*lab->w);
+        position += sizeof(char)*lab->w;
+    }
+
+    memcpy(message+position,"***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    if (send(socket,message,position,0)==-1){
+        perror("error send");
+        return -1;
+    }
+    return 0;
+}

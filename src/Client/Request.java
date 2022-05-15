@@ -90,6 +90,9 @@ public class Request{
             }else if(req.equals("KILLF")){
                 sendRequestKILLF();
                 return recvReplyKILLF();
+            }else if(req.equals("LABSH")){
+                sendRequestLABSH();
+                return recvReplyLABSH();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -240,6 +243,11 @@ public class Request{
 
     public void sendRequestKILLF(){
         pw.print("KILLF***");
+        pw.flush();
+    }
+
+    public void sendRequestLABSH(){
+        pw.print("LABSH***");
         pw.flush();
     }
 
@@ -555,6 +563,30 @@ public class Request{
             return false;
         }else{
              System.out.println("Erreur recvReplyKILLF" + req);
+        }
+        return true;
+    }
+
+    public boolean recvReplyLABSH() throws Exception{
+        char[] buf1 = new char[12];
+        br.read(buf1,0,12);
+        String req1 = new String(buf1);
+        if(req1.substring(0,5).equals("SHOW!")){
+            short h = (short) (buf1[6] + buf1[7]);
+            short w = (short) (buf1[9] + buf1[10]);
+            char[] buf2 = new char[h*w+3];
+            br.read(buf2,0,h*w+3);
+            String req2 = new String(buf2);
+            for(int i = 0; i<req2.length()-w+3; i+=w){
+                System.out.println(req2.substring(i, i+w));
+            }
+        }else if(req1.substring(0,8).equals("DUNNO***")){
+            System.out.println("Le mode CHEAT n'est pas activé.");
+        }else if(req1.substring(0,8).equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyLABSH" + req1);
         }
         return true;
     }

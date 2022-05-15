@@ -325,14 +325,25 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "KILLF", 5)==0){
-            struct player* hd = get_head_player(game_play->players);
-            if(hd->cheat){
-                if(send_killf(game_play,hd,socket_client)==-1){
+            if(player->cheat){
+                if(send_killf(game_play,player,socket_client)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else{
                 if(send(socket_client,"CHTOF***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+        }else if(strncmp(message, "LABSH", 5)==0){
+            if(player->cheat){
+                if(send_labsh(game_play,socket_client)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else{
+                if(send(socket_client,"DUNNO***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
