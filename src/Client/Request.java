@@ -96,6 +96,9 @@ public class Request{
             }else if(req.equals("LABSH")){
                 sendRequestLABSH();
                 return recvReplyLABSH();
+            }else if(req.equals("GLIS?")){
+                sendRequestGLIS();
+                recvReplyGlis();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -112,7 +115,7 @@ public class Request{
         pw.print("MALL? " + message+ "***");
         pw.flush();
     }
-
+     
     public void sendRequestSEND(){
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez l'id du joueur à qui vous voulez envoyer un message :");
@@ -161,6 +164,11 @@ public class Request{
 
     public void sendRequestGAME() throws Exception{
         pw.print("GAME?***");
+        pw.flush();
+    }
+ 
+    public void sendRequestGLIS() throws Exception{
+        pw.print("GLIS?***");
         pw.flush();
     }
 
@@ -418,6 +426,30 @@ public class Request{
         }
         else{
             System.out.println("Erreur recvReplyLIST" + req + req.length());
+        }
+    }
+
+    public void recvReplyGlis() throws Exception{
+        char[] buf = new char[12];
+        br.read(buf,0,12);
+        String req = new String(buf);
+        if(req.substring(0,5).equals("GLIS!")){
+            byte nbPlayers = (byte) buf[6];
+            System.out.println("Il y a actuellement "+nbPlayers+" joueurs dans la partie courante.");
+            buf = new char[31*nbPlayers];
+            br.read(buf,0,31*nbPlayers);
+            StringBuffer message = new StringBuffer();
+            if(Client.VERB){
+                System.out.println(req + message);
+            }
+            message.append(buf, 0, 31*nbPlayers);
+            for(int i=0; i<nbPlayers; i++){
+                System.out.println(message.substring(6+31*i,27+31*i));
+            }
+        }
+
+        else{
+            System.out.println("Erreur recvReplyGLIS" + req + req.length());
         }
     }
     public void recvReplyITMON() throws Exception{
