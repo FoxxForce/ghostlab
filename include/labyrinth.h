@@ -28,6 +28,7 @@ struct cellule
 static const char GHOST = '2';
 static const char WALL = '1';
 static const char ITEM = 'I';
+static const char TRAP = 'T';
 static const char EMPTY = ' ';
 
 labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f);
@@ -39,5 +40,6 @@ void put_item(labyrinth * labyrinth, int nb_items);
 void free_labyrinth(labyrinth * labyrinth);
 int position_player(labyrinth * labyrinth, player * p);
 int teleport_player(labyrinth * labyrinth, player * p, char * x, char * y);
+int place_trap(labyrinth * labyrinth, char * x, char * y);
 #endif // LABYRINTH
 
