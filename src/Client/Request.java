@@ -98,10 +98,10 @@ public class Request{
                 return recvReplyLABSH();
             }else if(req.equals("GLIS?")){
                 sendRequestGLIS();
-                recvReplyGlis();
+                return recvReplyGlis();
             }else if(req.equals("IQUIT")){
                 sendRequestIQUIT();
-                recvReplyIQUIT();
+                return recvReplyIQUIT();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -437,7 +437,7 @@ public class Request{
         }
     }
 
-    public void recvReplyGlis() throws Exception{
+    public boolean recvReplyGlis() throws Exception{
         char[] buf = new char[10];
         br.read(buf,0,10);
         String req = new String(buf);
@@ -454,11 +454,13 @@ public class Request{
             for(int i=0; i<nbPlayers; i++){
                 System.out.println(message.substring(6+31*i,27+31*i));
             }
-        }
-
-        else{
+        }else if(req.substring(0,8).equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
             System.out.println("Erreur recvReplyGLIS" + req + req.length());
         }
+        return true;
     }
     public void recvReplyITMON() throws Exception{
         char[] buf = new char[8];
@@ -666,7 +668,7 @@ public class Request{
         return true;
     }
 
-    public void recvReplyIQUIT() throws Exception{
+    public boolean recvReplyIQUIT() throws Exception{
         char[] buf = new char[8];
         br.read(buf,0,8);
         String req = new String(buf);
@@ -675,12 +677,13 @@ public class Request{
         }
         else if(req.equals("GOBYE***")){
             System.out.println("vous avez quitté la partie");
+            return false;
             
         }
         else{
             System.out.println("Erreur recvReplyIQUIT" + req);
         }
-        
+        return true;
     
     }
 
