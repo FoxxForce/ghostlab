@@ -276,7 +276,12 @@ void * connexion(void *info){
 
                 }
             }
-        }
+        }else if(strncmp(message, "GLIS?***",8)==0){
+           if(send_list_player_in_game(game_play,socket_client,lock)==-1){
+                perror("error send");
+                return NULL;
+            }
+         }
         else if(strncmp(message, "MALL?", 5)==0){
             if(message[5]!=' ' || strcmp(message+recu-3, "***")!=0){
                 perror("error Protocol");
@@ -369,6 +374,11 @@ void * connexion(void *info){
             }
         }
     }
+    /*Quand on sort de la boucle car on a reçu IQUIT*/
+      if(send_gobye(socket_client,player,game_play,lock)==-1){
+        perror("error send");
+        return NULL;
+      }
     return NULL;
 }
 

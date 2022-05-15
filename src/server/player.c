@@ -13,6 +13,9 @@ struct player * create_player(char id[9],char port [5]){
      strncpy(p->port,port,4);
      p->port[4]='\0';
     
+    strncpy(p->score, "0000", 4);
+    p->score[4] = '\0';
+
      p->ready = 0;
      p->items[0] = 0;
      p->items[1] = 0;

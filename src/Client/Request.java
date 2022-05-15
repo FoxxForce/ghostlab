@@ -96,6 +96,12 @@ public class Request{
             }else if(req.equals("LABSH")){
                 sendRequestLABSH();
                 return recvReplyLABSH();
+            }else if(req.equals("GLIS?")){
+                sendRequestGLIS();
+                return recvReplyGlis();
+            }else if(req.equals("IQUIT")){
+                sendRequestIQUIT();
+                return recvReplyIQUIT();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -112,7 +118,7 @@ public class Request{
         pw.print("MALL? " + message+ "***");
         pw.flush();
     }
-
+     
     public void sendRequestSEND(){
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez l'id du joueur à qui vous voulez envoyer un message :");
@@ -161,6 +167,11 @@ public class Request{
 
     public void sendRequestGAME() throws Exception{
         pw.print("GAME?***");
+        pw.flush();
+    }
+ 
+    public void sendRequestGLIS() throws Exception{
+        pw.print("GLIS?***");
         pw.flush();
     }
 
@@ -256,6 +267,11 @@ public class Request{
 
     public void sendRequestLABSH(){
         pw.print("LABSH***");
+        pw.flush();
+    }
+
+    public void sendRequestIQUIT(){
+        pw.print("IQUIT***");
         pw.flush();
     }
 
@@ -419,6 +435,34 @@ public class Request{
         else{
             System.out.println("Erreur recvReplyLIST" + req + req.length());
         }
+    }
+
+    public boolean recvReplyGlis() throws Exception{
+        char[] buf = new char[10];
+        br.read(buf,0,10);
+        String req = new String(buf);
+        if(req.substring(0,5).equals("GLIS!")){
+            byte nbPlayers = (byte) buf[6];
+            System.out.println("Il y a actuellement "+nbPlayers+" joueurs dans la partie courante.");
+            buf = new char[30*nbPlayers+1];
+            br.read(buf,0,30*nbPlayers+1);
+            StringBuffer message = new StringBuffer();
+            if(Client.VERB){
+                System.out.println(req + message);
+            }
+            message.append(buf, 0, 30*nbPlayers+1);
+            for(int i=0; i<nbPlayers*30+1-30; i+=30){
+                System.out.println(message.substring(i+6,i+27));
+            }
+           
+            
+        }else if(req.substring(0,8).equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyGLIS" + req + req.length());
+        }
+        return true;
     }
     public void recvReplyITMON() throws Exception{
         char[] buf = new char[8];
@@ -625,4 +669,25 @@ public class Request{
         }
         return true;
     }
+
+    public boolean recvReplyIQUIT() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        else if(req.equals("GOBYE***")){
+            System.out.println("vous avez quitté la partie");
+            return false;
+            
+        }
+        else{
+            System.out.println("Erreur recvReplyIQUIT" + req);
+        }
+        return true;
+    
+    }
+
+
 }

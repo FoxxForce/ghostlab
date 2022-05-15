@@ -224,14 +224,16 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50], pthrea
     position += sizeof(char);
 
     pthread_mutex_lock(&lock);
-    memcpy(reply+position,&(game->labyrinth->h),sizeof(uint16_t));
+    uint16_t h = htons(game->labyrinth->h);
+    memcpy(reply+position,&h,sizeof(uint16_t));
     pthread_mutex_unlock(&lock);
     position+=sizeof(uint16_t);
     memcpy(reply+position," ", sizeof(char));
     position += sizeof(char);
 
     pthread_mutex_lock(&lock);
-    memcpy(reply+position,&(game->labyrinth->w),sizeof(uint16_t));
+    uint16_t w = htons(game->labyrinth->w);
+    memcpy(reply+position,&w,sizeof(uint16_t));
     pthread_mutex_unlock(&lock);
 
     position+=sizeof(uint16_t);
@@ -889,5 +891,66 @@ int send_itbon(int socket, player * p){
         perror("error send");
         return -1;
     }
+    return 0;
+}
+
+int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
+    char message[50*(game->nb_player+1)];
+    int position = 0;
+    memcpy(message+position,"GLIS! ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    pthread_mutex_lock(&lock);
+    memcpy(message+position, &game->nb_player, sizeof(uint8_t));
+    pthread_mutex_unlock(&lock);
+    position += sizeof(uint8_t);
+    memcpy(message+position, "***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    
+    list_player * players = game->players->next;
+    pthread_mutex_lock(&lock);
+    for(int i=0; i<game->nb_player; i++){
+        memcpy(message+position,"GPLYR ", sizeof(char)*6);
+        position += sizeof(char)*6;
+        memcpy(message+position, players->p->id, sizeof(char)*8);
+        position += sizeof(char)*8;
+        memcpy(message+position, " ", sizeof(char));
+        position += sizeof(char);
+        memcpy(message+position, players->p->x, sizeof(char)*3);
+        position += sizeof(char)*3;
+        memcpy(message+position, " ", sizeof(char));
+        position += sizeof(char);
+        memcpy(message+position, players->p->y, sizeof(char)*3);
+        position += sizeof(char)*3;
+        memcpy(message+position, " ", sizeof(char));
+        position += sizeof(char);
+        memcpy(message+position, players->p->score, sizeof(char)*4);
+        position += sizeof(char)*4;
+        memcpy(message+position, "***", sizeof(char)*3);
+        position += sizeof(char)*3;
+        players = players->next;
+    }
+    pthread_mutex_unlock(&lock);
+    message[position] = '\0';
+    if(send(socket, message, position, 0)==-1){
+        perror("error sendplayers");
+        return -1;
+    }
+    return 0;
+}
+
+int send_gobye(int socket, player * p, game* game, pthread_mutex_t lock){
+    if(send(socket,"GOBYE***",8,0)==-1){
+        perror("error send");
+        return -1;
+    }
+    pthread_mutex_lock(&lock);
+    list_player * players = game->players;
+    if (delete_player(players, p->id)==-1){
+        perror("error delete");
+        return -1;
+    }
+    game->nb_player -= 1;
+    pthread_mutex_unlock(&lock);
+    close(socket);
     return 0;
 }

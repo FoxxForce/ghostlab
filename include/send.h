@@ -38,5 +38,6 @@ int send_killf(game* game, player* player, int socket);
 int send_FGONE(char * ip, char *port, player *p);
 int send_labsh(game* game, int socket);
 int send_itbon(int socket, player * p);
-
+int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock);
+int send_gobye(int socket, player * p, game* game, pthread_mutex_t lock);
 #endif //SEND
