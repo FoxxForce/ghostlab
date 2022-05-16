@@ -700,8 +700,8 @@ public class Request{
         }
         if(req.equals("CHTOK***")){
             System.out.println("Le mode CHEAT est activé !");
-        }else if(req.equals("DUNNO***")){
-            System.out.println("Vous n'avez pas le droit d'activer le mode CHEAT ou vous n'est pas inscrit dans une partie.");
+        }else if(req.equals("CHOFF***")){
+            System.out.println("Vous n'avez pas le droit d'activer le mode CHEAT ou vous n'êtes pas inscrit dans une partie.");
         }else{
              System.out.println("Erreur recvReplyCHEAT" + req);
         }
@@ -716,8 +716,8 @@ public class Request{
         }
         if(req.substring(0,5).equals("KILAL")){
             System.out.println("Tricheur ! Vous avez tué tous les fantomes et obtenez "+req.substring(15,19)+" points.");
-        }else if(req.substring(0,8).equals("CHTOF***")){
-            System.out.println("Vous ne possédez pas le mode triche.");
+        }else if(req.substring(0,8).equals("CHOFF***")){
+            System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -740,8 +740,8 @@ public class Request{
             for(int i = 0; i<req2.length()-w+3; i+=w){
                 System.out.println(req2.substring(i, i+w));
             }
-        }else if(req1.substring(0,8).equals("DUNNO***")){
-            System.out.println("Le mode CHEAT n'est pas activé.");
+        }else if(req1.substring(0,8).equals("CHOFF***")){
+            System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req1.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -759,8 +759,8 @@ public class Request{
             System.out.println("God mode activé.");
         }else if(req.equals("ACTIF***")){
             System.out.println("Votre God mode est déjà actif.");
-        }else if(req.equals("DUNNO***")){
-            System.out.println("Le mode CHEAT n'est pas activé.");
+        }else if(req.equals("CHOFF***")){
+            System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req.equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -778,8 +778,8 @@ public class Request{
             System.out.println("God mode désactivé.");
         }else if(req.equals("NOTON***")){
             System.out.println("Votre God mode n'est pas activé.");
-        }else if(req.equals("DUNNO***")){
-            System.out.println("Le mode CHEAT n'est pas activé.");
+        }else if(req.equals("CHOFF***")){
+            System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req.equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -800,8 +800,8 @@ public class Request{
             System.out.println("Ce joueur a déjà le CHEAT mode actif.");
         }else if(req.substring(0,8).equals("NOPLY***")){
             System.out.println("Aucun joueur avec cet identifiant.");
-        }else if(req.substring(0,8).equals("DUNNO***")){
-            System.out.println("Le mode CHEAT n'est pas activé.");
+        }else if(req.substring(0,8).equals("CHOFF***")){
+            System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req.equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
