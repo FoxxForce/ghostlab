@@ -802,7 +802,7 @@ public class Request{
             System.out.println("Aucun joueur avec cet identifiant.");
         }else if(req.substring(0,8).equals("CHOFF***")){
             System.out.println("Vous ne possédez pas le mode CHEAT.");
-        }else if(req.equals("GOBYE***")){
+        }else if(req.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
         }else{
