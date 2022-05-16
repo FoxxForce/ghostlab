@@ -371,6 +371,77 @@ void * connexion(void *info){
                     return NULL;
                 }
             }
+        }else if(strncmp(message, "GODME", 5)==0){
+            if(player->cheat && player->godmode==0){
+                player->godmode = 1;
+                if(send(socket_client,"GODON***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else if(player->cheat && player->godmode){
+                if(send(socket_client,"ACTIF***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else{
+                if(send(socket_client,"DUNNO***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+        }else if(strncmp(message, "UNGOD", 5)==0){
+            if(player->cheat && player->godmode){
+                player->godmode = 0;
+                if(send(socket_client,"GDOFF***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else if(player->cheat && player->godmode==0){
+                if(send(socket_client,"NOTON***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else{
+                if(send(socket_client,"DUNNO***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+        }else if(strncmp(message, "GIVCH", 5)==0){
+            char id[9];
+            strncpy(id, message+6, 8);
+            id[8] ='\0';
+            struct player * reciever = get_player(game_play->players, id);
+            if(reciever != NULL){
+                if(player->cheat && reciever->cheat==0){
+                    if(send_givch(socket_client, player, reciever)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }else if(player->cheat && reciever->cheat){
+                    if(send(socket_client,"HASCH***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }else{
+                    if(send(socket_client,"DUNNO***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }
+            }else{
+                if(player->cheat){
+                    if(send(socket_client,"NOPLY***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }else{
+                    if(send(socket_client,"DUNNO***",8,0)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }
+            }
         }else if(strncmp(message, "IQUIT", 5)==0){
             
         }else{

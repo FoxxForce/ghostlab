@@ -99,6 +99,15 @@ public class Request{
             }else if(req.equals("LABSH")){
                 sendRequestLABSH();
                 return recvReplyLABSH();
+            }else if(req.equals("GODME")){
+                sendRequestGODME();
+                return recvReplyGODME();
+            }else if(req.equals("UNGOD")){
+                sendRequestUNGOD();
+                return recvReplyUNGOD();
+            }else if(req.equals("GIVCH")){
+                sendRequestGIVCH();
+                return recvReplyGIVCH();
             }else if(req.equals("GLIS?")){
                 sendRequestGLIS();
                 return recvReplyGlis();
@@ -297,6 +306,24 @@ public class Request{
 
     public void sendRequestLABSH(){
         pw.print("LABSH***");
+        pw.flush();
+    }
+
+    public void sendRequestGODME(){
+        pw.print("GODME***");
+        pw.flush();
+    }
+
+    public void sendRequestUNGOD(){
+        pw.print("UNGOD***");
+        pw.flush();
+    }
+
+    public void sendRequestGIVCH() throws Exception{
+        Scanner in = new Scanner(System.in);
+        System.out.println("Entrez l'identifiant du joueur à qui envoyer (8 caractères exactement) :");
+        String id = in.nextLine() +"aaaaaaaa";
+        pw.print("GIVCH "+id.substring(0,8)+"***");
         pw.flush();
     }
 
@@ -720,6 +747,66 @@ public class Request{
             return false;
         }else{
             System.out.println("Erreur recvReplyLABSH" + req1);
+        }
+        return true;
+    }
+
+    public boolean recvReplyGODME() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(req.equals("GODON***")){
+            System.out.println("God mode activé.");
+        }else if(req.equals("ACTIF***")){
+            System.out.println("Votre God mode est déjà actif.");
+        }else if(req.equals("DUNNO***")){
+            System.out.println("Le mode CHEAT n'est pas activé.");
+        }else if(req.equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyGODME" + req);
+        }
+        return true;
+    }
+
+    public boolean recvReplyUNGOD() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(req.equals("GDOFF***")){
+            System.out.println("God mode désactivé.");
+        }else if(req.equals("NOTON***")){
+            System.out.println("Votre God mode n'est pas activé.");
+        }else if(req.equals("DUNNO***")){
+            System.out.println("Le mode CHEAT n'est pas activé.");
+        }else if(req.equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyUNGOD" + req);
+        }
+        return true;
+    }
+
+    public boolean recvReplyGIVCH() throws Exception{
+        char[] buf = new char[17];
+        br.read(buf,0,17);
+        String req = new String(buf);
+        if(req.substring(0,5).equals("GAVE!")){
+            String id = req.substring(6,14);
+            System.out.println("CHEAT mode envoyé à "+id);
+        }else if(req.substring(0,8).equals("HASCH***")){
+            System.out.println("Ce joueur a déjà le CHEAT mode actif.");
+        }else if(req.substring(0,8).equals("NOPLY***")){
+            System.out.println("Aucun joueur avec cet identifiant.");
+        }else if(req.substring(0,8).equals("DUNNO***")){
+            System.out.println("Le mode CHEAT n'est pas activé.");
+        }else if(req.equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyGIVCH " + req);
         }
         return true;
     }

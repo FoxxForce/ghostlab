@@ -567,7 +567,7 @@ int up_move(game * game, player * p, char *d){
         }else if(game->labyrinth->laby[x-i][y]==ITEM){
             game->labyrinth->laby[x-i][y] = EMPTY;
             send_obtai(game->ip, game->port, p, give_item(p));
-        }else if(game->labyrinth->laby[x-i][y]==TRAP){
+        }else if(game->labyrinth->laby[x-i][y]==TRAP && p->godmode==0){
             game->labyrinth->laby[x-i][y] = EMPTY;
             if(score<100){
                 score = 0;
@@ -612,7 +612,7 @@ int down_move(game *game, player * p, char *d){
         }else if(game->labyrinth->laby[x+i][y]==ITEM){
             game->labyrinth->laby[x+i][y] = EMPTY;
             send_obtai(game->ip, game->port, p, give_item(p));
-        }else if(game->labyrinth->laby[x+i][y]==TRAP){
+        }else if(game->labyrinth->laby[x+i][y]==TRAP && p->godmode==0){
             game->labyrinth->laby[x+i][y] = EMPTY;
             if(score<100){
                 score = 0;
@@ -657,7 +657,7 @@ int left_move(game * game, player * p, char *d){
         }else if(game->labyrinth->laby[x][y-i]==ITEM){
             game->labyrinth->laby[x][y-i] = EMPTY;
             send_obtai(game->ip, game->port, p, give_item(p));
-        }else if(game->labyrinth->laby[x][y-i]==TRAP){
+        }else if(game->labyrinth->laby[x][y-i]==TRAP && p->godmode==0){
             game->labyrinth->laby[x][y-i] = EMPTY;
             if(score<100){
                 score = 0;
@@ -702,7 +702,7 @@ int right_move(game *game, player * p, char *d){
         }else if(game->labyrinth->laby[x][y+i]==ITEM){
             game->labyrinth->laby[x][y+i] = EMPTY;
             send_obtai(game->ip, game->port, p, give_item(p));
-        }else if(game->labyrinth->laby[x][y+i]==TRAP){
+        }else if(game->labyrinth->laby[x][y+i]==TRAP && p->godmode==0){
             game->labyrinth->laby[x][y+i] = EMPTY;
             if(score<100){
                 score = 0;
@@ -997,7 +997,26 @@ int send_labsh(game* game, int socket){
     return 0;
 }
 
-
+int send_givch(int socket, player* sender, player* reciever){
+    char message[17];
+    int position = 0;
+    memcpy(message+position,"GAVE! ", sizeof(char)*6);
+    position += sizeof(char)*6;
+    memcpy(message+position, reciever->id, sizeof(char)*8);
+    position += sizeof(char)*8;
+    memcpy(message+position,"***", sizeof(char)*3);
+    position += sizeof(char)*3;
+    if(send(socket,message,position,0)==-1){
+        perror("error send");
+        return -1;
+    }
+    if(send_messp(reciever->ip, reciever->port, sender->id, "Vous avez le mode CHEAT désormais actif.")==-1){
+        perror("error send");
+        return -1;
+    }
+    reciever->cheat=1;
+    return 0;
+}
 
 int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
     char message[50*(game->nb_player+1)];
