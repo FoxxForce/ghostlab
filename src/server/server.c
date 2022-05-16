@@ -158,7 +158,7 @@ void * connexion(void *info){
                 player * head = get_head_player(g->players);
                 pthread_mutex_unlock(&lock);
                 if(strncmp(id_player, head->id, 8)!=0 ){
-                    if(send(socket_client,"CHOFF***",8,0)==-1){
+                    if(send(socket_client,"DUNNO***",8,0)==-1){
                         perror("error send");
                         return NULL;
                     }
