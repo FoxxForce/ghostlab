@@ -90,6 +90,9 @@ public class Request{
             }else if(req.equals("ITBON")){
                 sendRequestITBON();
                 return recvReplyITBON();
+            }else if(req.equals("ITTRA")){
+                sendRequestITTRA();
+                return recvReplyITTRA();
             }else if(req.equals("KILLF")){
                 sendRequestKILLF();
                 return recvReplyKILLF();
@@ -228,7 +231,6 @@ public class Request{
 
     public void sendRequestITTEL() throws Exception{
         Scanner in = new Scanner(System.in);
-        
         String x;
         String y;
         System.out.println("Entrez la coordonnée x de la destination :");
@@ -252,6 +254,34 @@ public class Request{
             y = "0" + y;
         }
         pw.print("ITTEL " + x.substring(0, 3) + " " + y.substring(0, 3) +"***");
+        pw.flush();
+    }
+
+    public void sendRequestITTRA() throws Exception{
+        Scanner in = new Scanner(System.in);
+        String x;
+        String y;
+        System.out.println("Entrez la coordonnée x de la destination :");
+        while(!in.hasNextInt()){
+            in.next();
+            System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
+        }
+        x = in.nextLine();
+        System.out.println("Entrez la coordonnée y de la destination :");
+        while(!in.hasNextInt()){
+            in.next();
+            System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
+        }    
+        y = in.nextLine();
+        
+        
+        while(x.length()<3){
+            x = "0" + x;
+        }
+        while(y.length()<3){
+            y = "0" + y;
+        }
+        pw.print("ITTRA " + x.substring(0, 3) + " " + y.substring(0, 3) +"***");
         pw.flush();
     }
 
@@ -308,7 +338,7 @@ public class Request{
             String y = req.substring(10,13);
             String p = req.substring(14,18);
             System.out.println("Fantome attrapé ! Vous vous êtes déplacé en position x = "+x+", y = "+y+
-            " et vous récupérez "+p+" points !");
+            " et vous possèdez "+p+" points !");
         }else if(req.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -565,11 +595,11 @@ public class Request{
         if(Client.VERB){
             System.out.println(req);
         }
-        if(req.equals("BNSOK***")){
+        if(req.equals("BONOK***")){
             System.out.println("Le bonus a été activé !");
         }
         else if(req.equals("NOITM***")){
-            System.out.println("Vous ne possèdez pas d'objet TEL");
+            System.out.println("Vous ne possèdez pas d'objet BON");
         }
         else if(req.equals("ITOFF***")){
             System.out.println("Le mode ITEM n'est pas activé");
@@ -582,7 +612,7 @@ public class Request{
             return false;
         }
         else{
-            System.out.println("Erreur recvReplySEND " + req);
+            System.out.println("Erreur recvReplyITBON " + req);
         }
         return true;
     }
@@ -605,7 +635,31 @@ public class Request{
             System.out.println("Partie terminée ! BYE");
             return false;
         }else{
-            System.out.println("Erreur recvReplyITEM " + req);
+            System.out.println("Erreur recvReplyITTEL " + req);
+        }
+        return true;
+    }
+
+    public boolean recvReplyITTRA() throws Exception{
+        char[] buf = new char[16];
+        br.read(buf,0,16);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.substring(0,6).equals("TRAOK ")){
+            System.out.println("Le piège a bien été posé à la position x=" + req.substring(6, 9) + " y=" + req.substring(10, 13));
+        }else if(req.substring(0,8).equals("NOITM***")){
+            System.out.println("Vous ne possèdez pas d'objet TRA");
+        }else if(req.substring(0,8).equals("DUNNO***")){
+            System.out.println("Vous ne pouvez pas vous poser un piège à cet endroit");
+        }else if(req.substring(0,8).equals("ITOFF***")){
+            System.out.println("Le mode ITEM n'est pas activé");
+        }else if(req.substring(0,8).equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyITTRA " + req);
         }
         return true;
     }

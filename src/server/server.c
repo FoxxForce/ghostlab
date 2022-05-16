@@ -312,16 +312,9 @@ void * connexion(void *info){
             }
         }else if(strncmp(message, "ITTEL", 5)==0){
             if(game_play->items){
-                if(player->items[1]==0){
-                    if(send(socket_client,"NOITM***",8,0)==-1){
-                        perror("error send");
-                        return NULL;
-                    }
-                }else{
-                    if(send_ittel(socket_client, player, game_play, message)==-1){
-                        perror("error send");
-                        return NULL;
-                    }
+                if(send_ittel(socket_client, player, game_play, message)==-1){
+                    perror("error send");
+                    return NULL;
                 }
             }else{
                 if(send(socket_client,"ITOFF***",8,0)==-1){
@@ -331,16 +324,22 @@ void * connexion(void *info){
             }
         }else if(strcmp(message, "ITBON***")==0){
             if(game_play->items){
-                if(player->items[0]==0){
-                    if(send(socket_client,"NOITM***",8,0)==-1){
-                        perror("error send");
-                        return NULL;
-                    }
-                }else{
-                    if(send_itbon(socket_client, player)==-1){
-                        perror("error send");
-                        return NULL;
-                    }
+                if(send_itbon(socket_client, player)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }else{
+                if(send(socket_client,"ITOFF***",8,0)==-1){
+                    perror("error send");
+                    return NULL;
+                }
+            }
+        }else if(strncmp(message, "ITTRA", 5)==0){
+
+            if(game_play->items){
+                if(send_ittra(socket_client, player, game_play, message)==-1){
+                    perror("error send");
+                    return NULL;
                 }
             }else{
                 if(send(socket_client,"ITOFF***",8,0)==-1){
@@ -372,6 +371,12 @@ void * connexion(void *info){
                     return NULL;
                 }
             }
+        }else if(strncmp(message, "IQUIT", 5)==0){
+            
+        }else{
+            printf("Message reçu non conforme : %s\n", message);
+            close(socket_client);
+            return NULL;
         }
     }
     /*Quand on sort de la boucle car on a reçu IQUIT*/

@@ -127,12 +127,21 @@ int position_player(labyrinth * labyrinth, player * p){
 int teleport_player(labyrinth * labyrinth, player * p, char * x, char * y){
     int ix = atoi(x);
     int iy = atoi(y);
-    if(ix>=0 && ix<labyrinth->h && iy>=0 & iy<labyrinth->w && labyrinth->laby[atoi(x)][atoi(y)]==EMPTY){
+    if(ix>=0 && ix<labyrinth->h && iy>=0 & iy<labyrinth->w && labyrinth->laby[ix][iy]==EMPTY){
         labyrinth->laby[atoi(p->x)][atoi(p->y)] = EMPTY;
         labyrinth->laby[ix][iy] = '3';
         strcpy(p->x, x);
         strcpy(p->y, y);
-        p->items[1] -= 1;
+        return 0;
+    }
+    return -1;
+}
+
+int place_trap(labyrinth * labyrinth, char * x, char * y){
+    int ix = atoi(x);
+    int iy = atoi(y);
+    if(ix>=0 && ix<labyrinth->h && iy>=0 & iy<labyrinth->w && labyrinth->laby[ix][iy]==EMPTY){
+        labyrinth->laby[ix][iy] = TRAP;
         return 0;
     }
     return -1;
