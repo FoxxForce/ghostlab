@@ -21,6 +21,7 @@ struct player * create_player(char id[9],char port [5]){
      p->items[1] = 0;
      p->items[2] = 0;
      p->cheat = 0;
+     p->godmode = 0;
      p->bonus = 1;
      return p;
 
