@@ -700,7 +700,7 @@ public class Request{
         }
         if(req.equals("CHTOK***")){
             System.out.println("Le mode CHEAT est activé !");
-        }else if(req.equals("CHOFF***")){
+        }else if(req.equals("DUNNO***")){
             System.out.println("Vous n'avez pas le droit d'activer le mode CHEAT ou vous n'êtes pas inscrit dans une partie.");
         }else{
              System.out.println("Erreur recvReplyCHEAT" + req);
