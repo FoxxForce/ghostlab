@@ -371,6 +371,8 @@ void * connexion(void *info){
                     return NULL;
                 }
             }
+        }else if(strncmp(message, "IQUIT", 5)==0){
+            
         }else{
             printf("Message reçu non conforme : %s\n", message);
             close(socket_client);
