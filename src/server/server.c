@@ -544,14 +544,12 @@ void * connexion(void *info){
         }
     }
     /*Quand on sort de la boucle car on a reçu IQUIT*/
-      if(send_gobye(socket_client,player,game_play)==-1){
+    if(send_gobye(socket_client,player,game_play)==-1){
         perror("error send");
         return NULL;
-      }
+    }
     return NULL;
 }
-
-
 
 int main(int argc, char * argv[]) {
     ip_multicast.s_addr = inet_addr("225.1.2.4");
