@@ -10,17 +10,17 @@ pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 void * move_ghosts(void *g){
     game * game = (struct game *) g;
     char message[20];
+    int b;
     while(game->labyrinth->nb_ghosts!=0){
         struct pollfd poll_fds[1];
         poll(poll_fds, 0, 60000);
         pthread_mutex_lock(&game->lock);
-        int b;
         if(game->labyrinth->nb_ghosts!=0){
             for(int i=0; i<game->labyrinth->h; i++){
                 for(int j=0; j<game->labyrinth->w; j++){
                     if(game->labyrinth->laby[i][j]==GHOST){
                         game->labyrinth->laby[i][j] = EMPTY;
-                        int b = 1;
+                        b = 1;
                         break;
                     }
                 }

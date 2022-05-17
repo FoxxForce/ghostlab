@@ -17,5 +17,5 @@
 #include <poll.h>
 #include <unistd.h>
 
-static const int VERB = 0;
+static const int VERB = 1;
 #endif // SERVER
