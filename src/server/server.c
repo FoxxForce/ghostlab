@@ -445,9 +445,15 @@ void * connexion(void *info){
         }else if(strncmp(message, "ITINF", 5)==0){
             if(player->cheat && player->itemInf == 0 && game_play->items){
                 player->itemInf = 1;
-                player->items[0] = 1;
-                player->items[1] = 1;
-                player->items[2] = 1;
+                if(player->items[0] == 0){
+                    player->items[0] = 1;
+                }
+                if(player->items[1] == 0){
+                    player->items[1] = 1;
+                }
+                if(player->items[2] == 0){
+                    player->items[2] = 1;
+                }
                 if(send(socket_client,"INFON***",8,0)==-1){
                     perror("error send");
                     return NULL;
