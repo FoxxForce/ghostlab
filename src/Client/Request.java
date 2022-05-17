@@ -108,6 +108,12 @@ public class Request{
             }else if(req.equals("GIVCH")){
                 sendRequestGIVCH();
                 return recvReplyGIVCH();
+            }else if(req.equals("ITINF")){
+                sendRequestITINF();
+                return recvReplyITINF();
+            }else if(req.equals("NOINF")){
+                sendRequestNOINF();
+                return recvReplyNOINF();
             }else if(req.equals("GLIS?")){
                 sendRequestGLIS();
                 return recvReplyGlis();
@@ -324,6 +330,16 @@ public class Request{
         System.out.println("Entrez l'identifiant du joueur à qui envoyer (8 caractères exactement) :");
         String id = in.nextLine() +"aaaaaaaa";
         pw.print("GIVCH "+id.substring(0,8)+"***");
+        pw.flush();
+    }
+
+    public void sendRequestITINF(){
+        pw.print("ITINF***");
+        pw.flush();
+    }
+
+    public void sendRequestNOINF(){
+        pw.print("NOINF***");
         pw.flush();
     }
 
@@ -807,6 +823,48 @@ public class Request{
             return false;
         }else{
             System.out.println("Erreur recvReplyGIVCH " + req);
+        }
+        return true;
+    }
+
+    public boolean recvReplyITINF() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(req.equals("INFON***")){
+            System.out.println("Mode item infini activé.");
+        }else if(req.equals("ACTIF***")){
+            System.out.println("Votre mode d'item infini est déjà activé.");
+        }else if(req.equals("CHOFF***")){
+            System.out.println("Vous ne possédez pas le mode CHEAT.");
+        }else if(req.equals("ITOFF***")){
+            System.out.println("Le mode ITEM n'est pas activé");
+        }else if(req.equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyITINF" + req);
+        }
+        return true;
+    }
+
+    public boolean recvReplyNOINF() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(req.equals("INOFF***")){
+            System.out.println("Mode item infini désactivé.");
+        }else if(req.equals("NOTON***")){
+            System.out.println("Votre mode d'item infini n'est pas activé.");
+        }else if(req.equals("CHOFF***")){
+            System.out.println("Vous ne possédez pas le mode CHEAT.");
+        }else if(req.equals("ITOFF***")){
+            System.out.println("Le mode ITEM n'est pas activé");
+        }else if(req.equals("GOBYE***")){
+            System.out.println("Partie terminée ! BYE");
+            return false;
+        }else{
+            System.out.println("Erreur recvReplyNOINF" + req);
         }
         return true;
     }

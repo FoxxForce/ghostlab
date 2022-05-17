@@ -823,7 +823,9 @@ int send_itbon(int socket, player * p){
         return 0;
     }
     p->bonus = 2;
-    p->items[0] -= 1;
+    if(p->itemInf == 0){
+        p->items[0] -= 1;
+    }
     if(send(socket,"BONOK***",8,0)==-1){
         perror("error send");
         return -1;
@@ -850,7 +852,9 @@ int send_ittel(int socket, player *p, game * g, char *message){
                 return -1;
             }
         }else{
-            p->items[1] -= 1;
+            if(p->itemInf == 0){
+                p->items[1] -= 1;
+            }
             int position = 0;
             char mess[17];
             memcpy(mess+position,"TELOK ", sizeof(char)*6);
@@ -891,7 +895,9 @@ int send_ittra(int socket, player *p, game * g, char *message){
                 return -1;
             }
         }else{
-            p->items[2] -= 1;
+            if(p->itemInf == 0){
+                p->items[2] -= 1;
+            }
             int position = 0;
             char mess[17];
             memcpy(mess+position,"TRAOK ", sizeof(char)*6);
