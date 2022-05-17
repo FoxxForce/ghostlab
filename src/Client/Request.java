@@ -430,13 +430,13 @@ public class Request{
         if(Client.VERB){
             System.out.println(req);
         }
-        if(req.substring(0,5).equals("UNREG")){
+        if(req.substring(0,5).equals("UNROK")){
             byte m = (byte) buf[6];
             System.out.println("Vous avez bien été désinscrit de la partie " + m);
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("Vous n'êtes inscrit dans aucune partie.");
         }else{
-            System.out.println("Erreur recvReplyREGIS" + req.substring(0,5));
+            System.out.println("Erreur recvReplyUNREG" + req.substring(0,5));
         }
 
     }

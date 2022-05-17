@@ -149,8 +149,8 @@ void * connexion(void *info){
                 }
                 pthread_mutex_unlock(&lock);
                 g->nb_player -= 1;
-                if(send_unreg(socket_client, registered)==-1){
-                    perror("UNREG");
+                if(send_unrok(socket_client, registered)==-1){
+                    perror("UNROK");
                     return NULL;
                 }
                 registered = 0;
