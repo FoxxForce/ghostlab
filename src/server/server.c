@@ -184,11 +184,11 @@ void * connexion(void *info){
     } 
     pthread_mutex_lock(&lock);
     game * game_play = get_game(games_no_start, registered);
-    pthread_mutex_unlock(&lock);
     player * player = get_player(game_play->players, id_player);
     player->ready = 1;
     strcpy(player->ip, "###############");
     strncpy(player->ip, inet_ntoa(addr), strlen(inet_ntoa(addr)));
+    pthread_mutex_unlock(&lock);
     if(ready(game_play->players)){
         pthread_mutex_lock(&lock);
         delete_game(games_no_start, registered, 0);
@@ -206,7 +206,9 @@ void * connexion(void *info){
         }
     }
     send_welco(socket_client, game_play);
+    pthread_mutex_lock(&game_play->lock);
     position_player(game_play->labyrinth, player);
+    pthread_mutex_unlock(&game_play->lock);
     send_posit(socket_client, player);
     
     while(strcmp(message, "IQUIT***")){
@@ -215,7 +217,10 @@ void * connexion(void *info){
             perror("error recv");
             return NULL;
         }
-        if(game_play->labyrinth->nb_ghosts==0){
+        pthread_mutex_lock(&game_play->lock);
+        int nb_ghosts = game_play->labyrinth->nb_ghosts;
+        pthread_mutex_unlock(&game_play->lock);
+        if(nb_ghosts==0){
             if(send(socket_client, "GOBYE***",8,0)==-1){
                 perror("error send");
             }
@@ -254,7 +259,9 @@ void * connexion(void *info){
             char id[9];
             strncpy(id, message+6, 8);
             id[8] ='\0';
+            pthread_mutex_lock(&game_play->lock);
             struct player * pl = get_player(game_play->players, id);
+            pthread_mutex_unlock(&game_play->lock);
             if(pl==NULL){
                 if(send(socket_client,"NSEND***", 8, 0)==-1){
                     perror("error send");
@@ -277,7 +284,7 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "GLIS?***",8)==0){
-           if(send_list_player_in_game(game_play,socket_client,lock)==-1){
+           if(send_list_player_in_game(game_play,socket_client)==-1){
                 perror("error send");
                 return NULL;
             }
@@ -300,7 +307,7 @@ void * connexion(void *info){
             }
         }else if(strcmp(message, "ITEM?***")==0){
             if(game_play->items){
-                if(send_item(player, socket_client)==-1){
+                if(send_item(player, socket_client, game_play->lock)==-1){
                     perror("error send");
                     return NULL;
                 }
@@ -335,7 +342,6 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "ITTRA", 5)==0){
-
             if(game_play->items){
                 if(send_ittra(socket_client, player, game_play, message)==-1){
                     perror("error send");
@@ -349,7 +355,7 @@ void * connexion(void *info){
             }
         }else if(strncmp(message, "KILLF", 5)==0){
             if(player->cheat){
-                if(send_killf(game_play,player,socket_client)==-1){
+                if(send_killf(game_play, player,socket_client)==-1){
                     perror("error send");
                     return NULL;
                 }
@@ -360,48 +366,61 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "LABSH", 5)==0){
+            pthread_mutex_lock(&game_play->lock);
             if(player->cheat){
+                pthread_mutex_unlock(&game_play->lock);
                 if(send_labsh(game_play,socket_client)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else{
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"CHOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }
         }else if(strncmp(message, "GODME", 5)==0){
+            pthread_mutex_lock(&game_play->lock);
             if(player->cheat && player->godmode==0){
                 player->godmode = 1;
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"GODON***",8,0)==-1){
                     perror("error send");
+                    
                     return NULL;
+                    
                 }
             }else if(player->cheat && player->godmode){
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"ACTIF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else{
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"CHOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }
         }else if(strncmp(message, "UNGOD", 5)==0){
+            pthread_mutex_lock(&game_play->lock);
             if(player->cheat && player->godmode){
                 player->godmode = 0;
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"GDOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else if(player->cheat && player->godmode==0){
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"NOTON***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else{
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"CHOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
@@ -411,31 +430,40 @@ void * connexion(void *info){
             char id[9];
             strncpy(id, message+6, 8);
             id[8] ='\0';
+            pthread_mutex_lock(&game_play->lock);
             struct player * reciever = get_player(game_play->players, id);
+            pthread_mutex_unlock(&game_play->lock);
             if(reciever != NULL){
+                pthread_mutex_lock(&game_play->lock);
                 if(player->cheat && reciever->cheat==0){
+                    pthread_mutex_unlock(&game_play->lock);
                     if(send_givch(socket_client, player, reciever)==-1){
                         perror("error send");
                         return NULL;
                     }
                 }else if(player->cheat && reciever->cheat){
+                    pthread_mutex_unlock(&game_play->lock);
                     if(send(socket_client,"HASCH***",8,0)==-1){
                         perror("error send");
                         return NULL;
                     }
                 }else{
+                    pthread_mutex_unlock(&game_play->lock);
                     if(send(socket_client,"CHOFF***",8,0)==-1){
                         perror("error send");
                         return NULL;
                     }
                 }
             }else{
+                pthread_mutex_lock(&game_play->lock);
                 if(player->cheat){
+                    pthread_mutex_unlock(&game_play->lock);
                     if(send(socket_client,"NOPLY***",8,0)==-1){
                         perror("error send");
                         return NULL;
                     }
                 }else{
+                    pthread_mutex_unlock(&game_play->lock);
                     if(send(socket_client,"CHOFF***",8,0)==-1){
                         perror("error send");
                         return NULL;
@@ -443,6 +471,7 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "ITINF", 5)==0){
+            pthread_mutex_lock(&game_play->lock);
             if(player->cheat && player->itemInf == 0 && game_play->items){
                 player->itemInf = 1;
                 if(player->items[0] == 0){
@@ -454,44 +483,53 @@ void * connexion(void *info){
                 if(player->items[2] == 0){
                     player->items[2] = 1;
                 }
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"INFON***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else if(player->cheat && player->itemInf && game_play->items){
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"ACTIF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else if(player->cheat == 0 && game_play->items){
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"CHOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else{
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"ITOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }
         }else if(strncmp(message, "NOINF", 5)==0){
+            pthread_mutex_lock(&game_play->lock);
             if(player->cheat && player->itemInf && game_play->items){
                 player->itemInf = 0;
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"INOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else if(player->cheat && player->itemInf == 0 && game_play->items){
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"NOTON***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else if(player->cheat == 0 && game_play->items){
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"CHOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
             }else{
+                pthread_mutex_unlock(&game_play->lock);
                 if(send(socket_client,"ITOFF***",8,0)==-1){
                     perror("error send");
                     return NULL;
@@ -506,7 +544,7 @@ void * connexion(void *info){
         }
     }
     /*Quand on sort de la boucle car on a reçu IQUIT*/
-      if(send_gobye(socket_client,player,game_play,lock)==-1){
+      if(send_gobye(socket_client,player,game_play)==-1){
         perror("error send");
         return NULL;
       }
