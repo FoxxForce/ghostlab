@@ -828,6 +828,9 @@ int send_itbon(int socket, player * p){
         perror("error send");
         return -1;
     }
+    if(p->itemInf){
+        p->items[0] = 1;
+    }
     return 0;
 }
 
@@ -869,6 +872,9 @@ int send_ittel(int socket, player *p, game * g, char *message){
             }
         }
     }
+    if(p->itemInf){
+        p->items[1] = 1;
+    }
     return 0;
 }
 
@@ -909,6 +915,9 @@ int send_ittra(int socket, player *p, game * g, char *message){
                 return -1;
             }
         }
+    }
+    if(p->itemInf){
+        p->items[2] = 1;
     }
     return 0;
 }
