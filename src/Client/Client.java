@@ -31,9 +31,11 @@ public class Client{
                         }
                         if(message.substring(0,6).equals("MESSA ")){
                             System.out.println("Message multicast - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3));
+                        }else if(message.substring(0,6).equals("GHOST ")){
+                            System.out.println("Un fantôme s'est déplacé ! x = " + message.substring(6, 9) + " y = " + message.substring(10, 13) );
                         }
                         else if(message.substring(0,6).equals("SCORE ")){
-                            System.out.println("Fantome attrapé ! - " + message.substring(6, 14) + " : "+ "score =" + message.substring(14, 19) + " x ="+message.substring(19, 23) + " y ="+message.substring(23, 27) );
+                            System.out.println("Fantôme attrapé ! - " + message.substring(6, 14) + " : "+ "score =" + message.substring(14, 19) + " x ="+message.substring(19, 23) + " y ="+message.substring(23, 27) );
                         }else if(message.substring(0,6).equals("ENDGA ")){
                             System.out.println("Partie terminée ! Le vainqueur est : "
                                                 +message.substring(6,14)
@@ -44,7 +46,7 @@ public class Client{
                         }else if(message.substring(0,6).equals("PENAL ")){
                             System.out.println("Aïe ! le joueur " + message.substring(6, 14) + " est tombé dans un piège ! score ="+ message.substring(14, message.length()-3) );
                         }else if(message.substring(0,6).equals("FGONE ")){
-                            System.out.println("Un tricheur a eu tous les fantomes ! - " 
+                            System.out.println("Un tricheur a eu tous les fantômes ! - " 
                                                 + message.substring(6, 14) 
                                                 + " termine avec"+ message.substring(14, message.length()-3)+" points.");
                         }

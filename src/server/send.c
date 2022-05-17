@@ -1,9 +1,9 @@
 
 #include "../../include/send.h"
-int send_unreg(int socket, int m){
+int send_unrok(int socket, int m){
     char message[10];
     int position = 0;
-    memcpy(message,"UNREG ", sizeof(char)*6);
+    memcpy(message,"UNROK ", sizeof(char)*6);
     position += sizeof(char)*6;
     memcpy(message+sizeof(char)*6,&m, sizeof(uint8_t));
     position += sizeof(uint8_t);

@@ -6,6 +6,45 @@ struct list_game * games_start;
 char port[5];
 struct in_addr ip_multicast;
 pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+void * move_ghosts(void *g){
+    game * game = (struct game *) g;
+    char message[20];
+    int b;
+    while(game->labyrinth->nb_ghosts!=0){
+        struct pollfd poll_fds[1];
+        poll(poll_fds, 0, 60000);
+        pthread_mutex_lock(&game->lock);
+        if(game->labyrinth->nb_ghosts!=0){
+            for(int i=0; i<game->labyrinth->h; i++){
+                for(int j=0; j<game->labyrinth->w; j++){
+                    if(game->labyrinth->laby[i][j]==GHOST){
+                        game->labyrinth->laby[i][j] = EMPTY;
+                        b = 1;
+                        break;
+                    }
+                }
+                if(b){
+                    b = 0;
+                    break;
+                }
+            }
+            int x, y;
+            do{
+                x = rand() % game->labyrinth->h;
+                y = rand() % game->labyrinth->w;
+            }
+            while(game->labyrinth->laby[x][y]!=EMPTY);
+            game->labyrinth->laby[x][y] = GHOST;
+            sprintf(message, "GHOST %03d %03d+++", x, y);
+            send_udp(game->ip, game->port, message);
+            
+        }
+        pthread_mutex_unlock(&game->lock);
+    }
+    return NULL;
+}
+
 //valgrind --leak-check=full --log-file="valgrind.log" ./server 2717
 //valgrind --tool='helgrind'
 void * connexion(void *info){
@@ -110,8 +149,8 @@ void * connexion(void *info){
                 }
                 pthread_mutex_unlock(&lock);
                 g->nb_player -= 1;
-                if(send_unreg(socket_client, registered)==-1){
-                    perror("UNREG");
+                if(send_unrok(socket_client, registered)==-1){
+                    perror("UNROK");
                     return NULL;
                 }
                 registered = 0;
@@ -188,16 +227,18 @@ void * connexion(void *info){
     player->ready = 1;
     strcpy(player->ip, "###############");
     strncpy(player->ip, inet_ntoa(addr), strlen(inet_ntoa(addr)));
-    pthread_mutex_unlock(&lock);
+    
     if(ready(game_play->players)){
-        pthread_mutex_lock(&lock);
         delete_game(games_no_start, registered, 0);
+        pthread_t th;
+        pthread_create(&th,NULL, move_ghosts, game_play);
         if(game_play->items){
             put_item(game_play->labyrinth, (game_play->labyrinth->h*game_play->labyrinth->w)/20);
         }
         pthread_mutex_unlock(&lock);
         write(game_play->pipes[1],"",1);
     }else{
+        pthread_mutex_unlock(&lock);
         while(!ready(game_play->players)){
             struct pollfd poll_fds[1];
             poll_fds[0].fd = game_play->pipes[1];
