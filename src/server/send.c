@@ -581,7 +581,7 @@ int up_move(game * game, player * p, char *d){
         }
     }
     sprintf(p->x, "%03d", x-i+1);
-    game->labyrinth->laby[x-i+1][y] = 'P';
+    game->labyrinth->laby[x-i+1][y] = PLAYER;
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -626,7 +626,7 @@ int down_move(game *game, player * p, char *d){
         }
     }
     sprintf(p->x, "%03d", x+i-1);
-    game->labyrinth->laby[x+i-1][y] = 'P';
+    game->labyrinth->laby[x+i-1][y] = PLAYER;
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -671,7 +671,7 @@ int left_move(game * game, player * p, char *d){
         }
     }
     sprintf(p->y, "%03d", y-i+1);
-    game->labyrinth->laby[x][y-i+1]='P';
+    game->labyrinth->laby[x][y-i+1]=PLAYER;
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -716,7 +716,7 @@ int right_move(game *game, player * p, char *d){
         }
     }
     sprintf(p->y, "%03d", y+i-1);
-    game->labyrinth->laby[x][y+i-1] = 'P';
+    game->labyrinth->laby[x][y+i-1] = PLAYER;
     sprintf(p->score, "%04d", score);
     return b;
 }
