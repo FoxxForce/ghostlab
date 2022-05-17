@@ -6,6 +6,7 @@
 #include "list_player.h"
 #include "labyrinth.h"
 #include <unistd.h>
+#include <pthread.h>
 typedef struct game game;
 struct game
 {

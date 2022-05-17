@@ -331,6 +331,7 @@ int send_welco(int socket, game * game){
     int position = 0;
     memcpy(message+position,"WELCO ", sizeof(char)*6);
     position += sizeof(char)*6;
+    pthread_mutex_lock(&game->lock);
     memcpy(message+position,&game->num, sizeof(uint8_t));
     position += sizeof(uint8_t);
     memcpy(message+position," ", sizeof(char));
@@ -354,6 +355,7 @@ int send_welco(int socket, game * game){
     memcpy(message+position," ", sizeof(char));
     position += sizeof(char);
     memcpy(message+position,game->port, sizeof(char)*4);
+    pthread_mutex_unlock(&game->lock);
     position += sizeof(char)*4;
     memcpy(message+position,"***", sizeof(char)*3);
     position += sizeof(char)*3;
@@ -724,8 +726,8 @@ int send_move(game* game, player* p, int socket, char* message){
     char dist[4];
     memcpy(dist,&message[6],3);
     dist[3] = '\0';
-
     int ghost = 0;
+    pthread_mutex_lock(&game->lock);
     if(strncmp(message, "UPMOV", 5)==0){
         ghost = up_move(game,p,dist);
     }else if(strncmp(message, "DOMOV", 5)==0){
@@ -735,6 +737,7 @@ int send_move(game* game, player* p, int socket, char* message){
     }else if(strncmp(message, "LEMOV", 5)==0){
         ghost = left_move(game,p,dist);
     }
+    pthread_mutex_unlock(&game->lock);
     p->bonus = 1;
     if(ghost == 0){
         char buff[16];
@@ -774,29 +777,37 @@ int send_move(game* game, player* p, int socket, char* message){
                 perror("error send");
                 return -1;
         }
+        pthread_mutex_lock(&game->lock);
         if(game->labyrinth->nb_ghosts == 0){
             send_endgame(game);
         }
+        pthread_mutex_unlock(&game->lock);
     }
     printf("\n");
     print_labyrinth(game->labyrinth);
     return 0;
 }
 
-int send_item(player * p, int socket){
+int send_item(player * p, int socket, pthread_mutex_t lock){
     char message[15];
     int position = 0;
     memcpy(message+position,"ITEM! ", sizeof(char)*6);
     position += sizeof(char)*6;
+    pthread_mutex_lock(&lock);
     memcpy(message+position, &p->items[0], sizeof(uint8_t));
+    pthread_mutex_unlock(&lock);
     position += sizeof(uint8_t);
     memcpy(message+position," ", sizeof(char));
     position += sizeof(char);
+    pthread_mutex_lock(&lock);
     memcpy(message+position, &p->items[1], sizeof(uint8_t));
+    pthread_mutex_unlock(&lock);
     position += sizeof(uint8_t);
     memcpy(message+position," ", sizeof(char));
     position += sizeof(char);
+    pthread_mutex_lock(&lock);
     memcpy(message+position,&p->items[2], sizeof(uint8_t));
+    pthread_mutex_unlock(&lock);
     position += sizeof(uint8_t);
     memcpy(message+position,"***", sizeof(char)*3);
     position += sizeof(char)*3;
@@ -846,7 +857,10 @@ int send_ittel(int socket, player *p, game * g, char *message){
         x[3] = '\0';
         strncpy(y, message+10, 3);
         y[3] = '\0';
-        if(teleport_player(g->labyrinth, p, x, y)==-1){
+        pthread_mutex_lock(&g->lock);
+        int tel = teleport_player(g->labyrinth, p, x, y);
+        pthread_mutex_unlock(&g->lock);
+        if(tel==-1){
             if(send(socket,"DUNNO***",8,0)==-1){
                 perror("error send");
                 return -1;
@@ -859,11 +873,13 @@ int send_ittel(int socket, player *p, game * g, char *message){
             char mess[17];
             memcpy(mess+position,"TELOK ", sizeof(char)*6);
             position += sizeof(char)*6;
+            pthread_mutex_lock(&g->lock);
             memcpy(mess+position,p->x, sizeof(char)*3);
             position += sizeof(char)*3;
             memcpy(mess+position," ", sizeof(char));
             position += sizeof(char);
             memcpy(mess+position,p->y, sizeof(char)*3);
+            pthread_mutex_unlock(&g->lock);
             position += sizeof(char)*3;
             memcpy(mess+position,"***", sizeof(char)*3);
             position += sizeof(char)*3;
@@ -889,7 +905,10 @@ int send_ittra(int socket, player *p, game * g, char *message){
         x[3] = '\0';
         strncpy(y, message+10, 3);
         y[3] = '\0';
-        if(place_trap(g->labyrinth, x, y)==-1){
+        pthread_mutex_lock(&g->lock);
+        int tra = place_trap(g->labyrinth, x, y);
+        pthread_mutex_unlock(&g->lock);
+        if(tra==-1){
             if(send(socket,"DUNNO***",8,0)==-1){
                 perror("error send");
                 return -1;
@@ -940,6 +959,7 @@ int send_killf(game* game, player* player, int socket){
     labyrinth* lab = game->labyrinth;
     int nbFantIni = lab->nb_ghosts;
     int score = atoi(player->score);
+    pthread_mutex_lock(&game->lock);
     for(int i = 0; i<lab->h; i++){
         for(int j = 0; j<lab->w; j++){
             if(lab->laby[i][j] == GHOST){
@@ -950,15 +970,18 @@ int send_killf(game* game, player* player, int socket){
     lab->nb_ghosts = 0;
     score = nbFantIni*50;
     sprintf(player->score, "%04d", score);
+    pthread_mutex_unlock(&game->lock);
     char buff[22];
     int ind = 0;
     memcpy(buff+ind, "KILAL ", sizeof(char)*6);
     ind += sizeof(char)*6;
+    pthread_mutex_lock(&game->lock);
     memcpy(buff+ind, player->id, sizeof(char)*8);
     ind += sizeof(char)*8;
     memcpy(buff+ind, " ", sizeof(char));
     ind += sizeof(char);
     memcpy(buff+ind, player->score, sizeof(char)*4);
+    pthread_mutex_unlock(&game->lock);
     ind += sizeof(char)*4;
     memcpy(buff+ind, "***", sizeof(char)*3);
     ind += sizeof(char)*3;
@@ -966,34 +989,42 @@ int send_killf(game* game, player* player, int socket){
         perror("error send");
         return -1;
     }
+    pthread_mutex_lock(&game->lock);
     send_FGONE(game->ip,game->port,player);
     if(lab->nb_ghosts == 0){
         send_endgame(game);
     }
+    pthread_mutex_unlock(&game->lock);
 }
 
 int send_labsh(game* game, int socket){
+    pthread_mutex_lock(&game->lock);
     labyrinth *lab = game->labyrinth;
     char message[15+sizeof(char)*lab->h*lab->w];
+     pthread_mutex_unlock(&game->lock);
     int position = 0;
     memcpy(message+position,"SHOW! ", sizeof(char)*6);
     position += sizeof(char)*6;
+    pthread_mutex_lock(&game->lock);
     uint16_t h = htons(lab->h);
+    pthread_mutex_unlock(&game->lock);
     memcpy(message+position, &h, sizeof(uint16_t));
     position += sizeof(uint16_t);
     memcpy(message+position, " ", sizeof(char));
     position += sizeof(char);
+    pthread_mutex_lock(&game->lock);
     uint16_t w = htons(lab->w);
+    pthread_mutex_unlock(&game->lock);
     memcpy(message+position, &w, sizeof(uint16_t));
     position += sizeof(uint16_t);
     memcpy(message+position, " ", sizeof(char));
     position += sizeof(char);
-
+    pthread_mutex_lock(&game->lock);
     for(int i = 0; i<lab->h; i++){
         memcpy(message+position, lab->laby[i], sizeof(char)*lab->w);
         position += sizeof(char)*lab->w;
     }
-
+    pthread_mutex_unlock(&game->lock);
     memcpy(message+position,"***", sizeof(char)*3);
     position += sizeof(char)*3;
     if (send(socket,message,position,0)==-1){
@@ -1024,20 +1055,20 @@ int send_givch(int socket, player* sender, player* reciever){
     return 0;
 }
 
-int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
+int send_list_player_in_game(game* game,int socket){
     char message[50*(game->nb_player+1)];
     int position = 0;
     memcpy(message+position,"GLIS! ", sizeof(char)*6);
     position += sizeof(char)*6;
-    pthread_mutex_lock(&lock);
+    pthread_mutex_lock(&game->lock);
     memcpy(message+position, &game->nb_player, sizeof(uint8_t));
-    pthread_mutex_unlock(&lock);
+    pthread_mutex_unlock(&game->lock);
     position += sizeof(uint8_t);
     memcpy(message+position, "***", sizeof(char)*3);
     position += sizeof(char)*3;
     
     list_player * players = game->players->next;
-    pthread_mutex_lock(&lock);
+    pthread_mutex_lock(&game->lock);
     for(int i=0; i<game->nb_player; i++){
         memcpy(message+position,"GPLYR ", sizeof(char)*6);
         position += sizeof(char)*6;
@@ -1059,7 +1090,7 @@ int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
         position += sizeof(char)*3;
         players = players->next;
     }
-    pthread_mutex_unlock(&lock);
+    pthread_mutex_unlock(&game->lock);
     message[position] = '\0';
     if(send(socket, message, position, 0)==-1){
         perror("error sendplayers");
@@ -1068,19 +1099,19 @@ int send_list_player_in_game(game* game,int socket,pthread_mutex_t lock){
     return 0;
 }
 
-int send_gobye(int socket, player * p, game* game, pthread_mutex_t lock){
+int send_gobye(int socket, player * p, game* game){
     if(send(socket,"GOBYE***",8,0)==-1){
         perror("error send");
         return -1;
     }
-    pthread_mutex_lock(&lock);
+    pthread_mutex_lock(&game->lock);
     list_player * players = game->players;
     if (delete_player(players, p->id)==-1){
         perror("error delete");
         return -1;
     }
     game->nb_player -= 1;
-    pthread_mutex_unlock(&lock);
+    pthread_mutex_unlock(&game->lock);
     close(socket);
     return 0;
 }
