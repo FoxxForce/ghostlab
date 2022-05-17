@@ -129,7 +129,7 @@ int teleport_player(labyrinth * labyrinth, player * p, char * x, char * y){
     int iy = atoi(y);
     if(ix>=0 && ix<labyrinth->h && iy>=0 & iy<labyrinth->w && labyrinth->laby[ix][iy]==EMPTY){
         labyrinth->laby[atoi(p->x)][atoi(p->y)] = EMPTY;
-        labyrinth->laby[ix][iy] = '3';
+        labyrinth->laby[ix][iy] = PLAYER;
         strcpy(p->x, x);
         strcpy(p->y, y);
         return 0;

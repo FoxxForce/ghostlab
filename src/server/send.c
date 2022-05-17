@@ -98,14 +98,12 @@ int send_list_player(int socket, struct game * game, uint8_t m, pthread_mutex_t 
 
 
 int register_to_aGame(int socket,struct list_game *games,char buff[50], pthread_mutex_t lock){
-    
     /*Vérifier qu'il y'a un espace entre REGIS et id_player*/
     if(buff[0]!= ' '){
       perror("error Protocol");
       return -1;
     }
 
-   
     /*Récupérer id du joueur*/ 
     char  id_player[9];
     strncpy(id_player,buff+1,8);
@@ -161,7 +159,7 @@ int register_to_aGame(int socket,struct list_game *games,char buff[50], pthread_
     struct player * p= create_player(id_player,port_player);
     pthread_mutex_lock(&lock);
     if (insertion (game->players,p)==-1){
-        perror("insertion player");
+        perror("error insertion player");
         return -1;
     }
     game->nb_player+=1; 
@@ -583,7 +581,7 @@ int up_move(game * game, player * p, char *d){
         }
     }
     sprintf(p->x, "%03d", x-i+1);
-    game->labyrinth->laby[x-i+1][y] = '3';
+    game->labyrinth->laby[x-i+1][y] = PLAYER;
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -628,7 +626,7 @@ int down_move(game *game, player * p, char *d){
         }
     }
     sprintf(p->x, "%03d", x+i-1);
-    game->labyrinth->laby[x+i-1][y] = '3';
+    game->labyrinth->laby[x+i-1][y] = PLAYER;
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -673,7 +671,7 @@ int left_move(game * game, player * p, char *d){
         }
     }
     sprintf(p->y, "%03d", y-i+1);
-    game->labyrinth->laby[x][y-i+1]='3';
+    game->labyrinth->laby[x][y-i+1]=PLAYER;
     sprintf(p->score, "%04d", score);
     return b;
 }
@@ -718,7 +716,7 @@ int right_move(game *game, player * p, char *d){
         }
     }
     sprintf(p->y, "%03d", y+i-1);
-    game->labyrinth->laby[x][y+i-1] = '3';
+    game->labyrinth->laby[x][y+i-1] = PLAYER;
     sprintf(p->score, "%04d", score);
     return b;
 }

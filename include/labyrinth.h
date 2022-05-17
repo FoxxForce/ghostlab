@@ -25,10 +25,11 @@ struct cellule
     uint16_t y;
    
 };
-static const char GHOST = '2';
-static const char WALL = '1';
-static const char ITEM = 'I';
-static const char TRAP = 'T';
+static const char PLAYER = 'P';
+static const char GHOST = 'F';
+static const char WALL = '#';
+static const char ITEM = 'O';
+static const char TRAP = 'X';
 static const char EMPTY = ' ';
 
 labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f);

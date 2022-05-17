@@ -139,11 +139,11 @@ public class Request{
      
     public void sendRequestSEND(){
         Scanner in = new Scanner(System.in);
-        System.out.println("Entrez l'id du joueur à qui vous voulez envoyer un message :");
-        String id = in.nextLine() ;
+        System.out.println("Entrez l'id du joueur à qui vous voulez envoyer un message (8 caractères exactement) :");
+        String id = in.nextLine() + "aaaaaaaa";
         System.out.println("Entrez un message :");
         String message = in.nextLine() ;
-        pw.print("SEND? " + id + " " +message + "***");
+        pw.print("SEND? " + id.substring(0,8) + " " +message + "***");
         pw.flush();
     }
 
@@ -208,7 +208,6 @@ public class Request{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez un identifiant (8 caractères exactement) :");
         String id = in.nextLine() +"aaaaaaaa";
-        System.out.print(id.substring(0,8));
         pw.print("NEWPL "+id.substring(0,8)+" "+ port +"***");
         pw.flush();
     }
@@ -221,10 +220,8 @@ public class Request{
         byte m = (byte)in.nextInt();
         
         String s = "REGIS "+id.substring(0,8)+" "+port+ " " + "m***";
-        System.out.println(s);
         byte[] message = s.getBytes();
         message[20] = m;
-        System.out.println(message[20]);
         os.write(message);
         os.flush();
     }
@@ -327,7 +324,7 @@ public class Request{
 
     public void sendRequestGIVCH() throws Exception{
         Scanner in = new Scanner(System.in);
-        System.out.println("Entrez l'identifiant du joueur à qui envoyer (8 caractères exactement) :");
+        System.out.println("Entrez l'identifiant du joueur à qui envoyer le cheat mode (8 caractères exactement) :");
         String id = in.nextLine() +"aaaaaaaa";
         pw.print("GIVCH "+id.substring(0,8)+"***");
         pw.flush();
@@ -437,7 +434,7 @@ public class Request{
             byte m = (byte) buf[6];
             System.out.println("Vous avez bien été désinscrit de la partie " + m);
         }else if(req.substring(0,8).equals("DUNNO***")){
-            System.out.println("Vous êtes inscrit dans aucune partie.");
+            System.out.println("Vous n'êtes inscrit dans aucune partie.");
         }else{
             System.out.println("Erreur recvReplyREGIS" + req.substring(0,5));
         }
@@ -545,9 +542,9 @@ public class Request{
             System.out.println(req);
         }
         if(req.equals("ITMOK***")){
-            System.out.println("Le mode ITEMS activé !");
+            System.out.println("Le mode ITEMS est activé !");
         }else if(req.equals("DUNNO***")){
-            System.out.println("Vous n'avez pas le droit d'activer le mode ITEMS ou vous n'est pas inscrit dans une partie.");
+            System.out.println("Vous n'avez pas le droit d'activer le mode ITEMS ou vous n'êtes pas inscrit dans une partie.");
         }else{
              System.out.println("Erreur recvReplyITMON" + req);
         }
@@ -621,7 +618,7 @@ public class Request{
             byte nbTRA = (byte) buf[10];
             System.out.println("BON (bonus) : " + nbBON + " TEL (téléporteurs) : " + nbTEL + " TRA (pièges): " + nbTRA);
         }else if(req.substring(0,8).equals("ITOFF***")){
-            System.out.println("Le mode ITEM n'est pas activé.");
+            System.out.println("Le mode ITEMS n'est pas activé.");
         }else if(req.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -642,10 +639,10 @@ public class Request{
             System.out.println("Le bonus a été activé !");
         }
         else if(req.equals("NOITM***")){
-            System.out.println("Vous ne possèdez pas d'objet BON");
+            System.out.println("Vous ne possédez pas d'objet BON");
         }
         else if(req.equals("ITOFF***")){
-            System.out.println("Le mode ITEM n'est pas activé");
+            System.out.println("Le mode ITEMS n'est pas activé");
         }
         else if(req.equals("DUNNO***")){
             System.out.println("Vous avez déjà un bonus activé.");
@@ -669,11 +666,11 @@ public class Request{
         if(req.substring(0,6).equals("TELOK ")){
             System.out.println("Vous vous êtes téléporté à la position x=" + req.substring(6, 9) + " y=" + req.substring(10, 13));
         }else if(req.substring(0,8).equals("NOITM***")){
-            System.out.println("Vous ne possèdez pas d'objet TEL");
+            System.out.println("Vous ne possédez pas d'objet TEL");
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("Vous ne pouvez pas vous téléporter à cet endroit");
         }else if(req.substring(0,8).equals("ITOFF***")){
-            System.out.println("Le mode ITEM n'est pas activé");
+            System.out.println("Le mode ITEMS n'est pas activé");
         }else if(req.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -693,11 +690,11 @@ public class Request{
         if(req.substring(0,6).equals("TRAOK ")){
             System.out.println("Le piège a bien été posé à la position x=" + req.substring(6, 9) + " y=" + req.substring(10, 13));
         }else if(req.substring(0,8).equals("NOITM***")){
-            System.out.println("Vous ne possèdez pas d'objet TRA");
+            System.out.println("Vous ne possédez pas d'objet TRA");
         }else if(req.substring(0,8).equals("DUNNO***")){
-            System.out.println("Vous ne pouvez pas vous poser un piège à cet endroit");
+            System.out.println("Vous ne pouvez pas poser un piège à cet endroit");
         }else if(req.substring(0,8).equals("ITOFF***")){
-            System.out.println("Le mode ITEM n'est pas activé");
+            System.out.println("Le mode ITEMS n'est pas activé");
         }else if(req.substring(0,8).equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -731,7 +728,7 @@ public class Request{
             System.out.println(req);
         }
         if(req.substring(0,5).equals("KILAL")){
-            System.out.println("Tricheur ! Vous avez tué tous les fantomes et obtenez "+req.substring(15,19)+" points.");
+            System.out.println("Tricheur ! Vous avez tué tous les fantomes et terminez avec "+req.substring(15,19)+" points.");
         }else if(req.substring(0,8).equals("CHOFF***")){
             System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req.substring(0,8).equals("GOBYE***")){
@@ -753,6 +750,7 @@ public class Request{
             char[] buf2 = new char[h*w+3];
             br.read(buf2,0,h*w+3);
             String req2 = new String(buf2);
+            System.out.println("Voici la disposition actuelle du labyrinthe :");
             for(int i = 0; i<req2.length()-w+3; i+=w){
                 System.out.println(req2.substring(i, i+w));
             }
@@ -838,7 +836,7 @@ public class Request{
         }else if(req.equals("CHOFF***")){
             System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req.equals("ITOFF***")){
-            System.out.println("Le mode ITEM n'est pas activé");
+            System.out.println("Le mode ITEMS n'est pas activé");
         }else if(req.equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
@@ -859,7 +857,7 @@ public class Request{
         }else if(req.equals("CHOFF***")){
             System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req.equals("ITOFF***")){
-            System.out.println("Le mode ITEM n'est pas activé");
+            System.out.println("Le mode ITEMS n'est pas activé");
         }else if(req.equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
