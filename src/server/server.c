@@ -212,8 +212,12 @@ void * connexion(void *info){
                 
             }
         }
-        else if(strcmp(message, "START***")==0){
-
+        else if(strcmp(message, "START***")==0 ){
+            if(registered==0){
+                printf("Message START reçu avant d'être inscrit à une partie: %s\n", message);
+                close(socket_client);
+                return NULL;
+            }
         }
         else{
             printf("Message reçu non conforme : %s\n", message);
