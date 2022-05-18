@@ -236,16 +236,16 @@ void * connexion(void *info){
         if(game_play->items){
             put_item(game_play->labyrinth, (game_play->labyrinth->h*game_play->labyrinth->w)/20);
         }
+        write(game_play->pipes[1],"a",1);
         pthread_mutex_unlock(&lock);
-        write(game_play->pipes[1],"",1);
+        
+        
     }else{
         pthread_mutex_unlock(&lock);
-        while(!ready(game_play->players)){
-            struct pollfd poll_fds[1];
-            poll_fds[0].fd = game_play->pipes[1];
-            poll_fds[0].events = POLLIN;
-            poll(poll_fds, 1, 15000);
-        }
+        struct pollfd poll_fds[1];
+        poll_fds[0].fd = game_play->pipes[0];
+        poll_fds[0].events = POLLIN;
+        poll(poll_fds, 1, -1);
     }
     send_welco(socket_client, game_play);
     pthread_mutex_lock(&game_play->lock);
