@@ -28,3 +28,11 @@ struct game * create_game(uint8_t num, player * p, char *ip, char * port ){
     return g;
 
 }
+
+void free_game(game * g){
+    if(g!=NULL){
+        free_labyrinth(g->labyrinth);
+        free_list_players(g->players);
+        free(g);
+    }
+}

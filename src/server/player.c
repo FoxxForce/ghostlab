@@ -34,3 +34,9 @@ int give_item(player * p){
     p->items[n] += 1;
     return n;
 }
+
+void free_player(player * p){
+    if(p!=NULL){
+        free(p);
+    }
+}

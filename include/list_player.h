@@ -39,9 +39,9 @@ int exists(list_player *list,struct player * p);
 void list_print(list_player *list);
 
 /**Libère la mémoire alloué par l**/
-void list_destroy(list_player *l);
+void free_list_players(list_player *l);
 
-int delete_player(list_player *l, char *id);
+int delete_player(list_player *l, char *id, int f);
 
 player * get_player(list_player *l, char *id);
 

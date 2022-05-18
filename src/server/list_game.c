@@ -7,6 +7,7 @@ list_game *create_list_game()
     {
         exit(EXIT_FAILURE);
     }
+    l->g = NULL;
     l->next = NULL;
     return l;
 }
@@ -39,7 +40,7 @@ int list_game_insertion(list_game *list, struct game *g)
         return -1;
     }
 
-    list_game *elt = malloc(sizeof(list_game));
+    list_game *elt = malloc(sizeof(* elt));
     elt->g = g;
 
     elt->next = list->next;
@@ -80,9 +81,13 @@ int delete_game(list_game *l, uint8_t m, int f){
     }
 
     precedant->next = courant->next;
+    courant->next = NULL;
     if(f){
+        free_list_games(courant);
+    }else{
         free(courant);
     }
+    
     return 0;
 
 }
@@ -138,4 +143,14 @@ game * get_game(list_game * games, uint8_t m){
     }
     return NULL;
 
+}
+
+void free_list_games(list_game * l){
+    while (l != NULL)
+    {
+        list_game *n = l->next;
+        free_game(l->g);
+        free(l);
+        l = n;
+    }
 }

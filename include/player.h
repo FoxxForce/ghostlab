@@ -23,4 +23,5 @@ struct player
 
 player * create_player(char id[9],char port [5]);
 int give_item(player * p);
+void free_player(player * p);
 #endif // PLAYER
