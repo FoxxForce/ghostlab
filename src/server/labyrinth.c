@@ -153,5 +153,6 @@ void free_labyrinth(labyrinth * labyrinth){
     for(int i=0; i<labyrinth->h; i++){
         free(labyrinth->laby[i]);
     }
+    free(labyrinth->laby);
     free(labyrinth);
 }

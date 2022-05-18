@@ -474,6 +474,7 @@ int send_udp(char * ip, char * port, char * message){
             return -1;
         }
     }
+    freeaddrinfo(first_info);
     return 0;
 }
 
@@ -1104,7 +1105,7 @@ int send_gobye(int socket, player * p, game* game){
     }
     pthread_mutex_lock(&game->lock);
     list_player * players = game->players;
-    if (delete_player(players, p->id)==-1){
+    if (delete_player(players, p->id, 1)==-1){
         perror("error delete");
         return -1;
     }

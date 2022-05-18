@@ -10,6 +10,7 @@ list_player *create()
     {
         exit(EXIT_FAILURE);
     }
+    l->p = NULL;
     l->next = NULL;
 
     return l;
@@ -94,7 +95,7 @@ player * get_head_player(list_player *l)
 
     return courant->p;
 }
-int delete_player(list_player *l, char *id)
+int delete_player(list_player *l, char *id, int f)
 {
     list_player *precedant = l;
     list_player *courant = l->next;
@@ -109,7 +110,10 @@ int delete_player(list_player *l, char *id)
     }
 
     precedant->next = courant->next;
-    free(courant);
+    courant->next = NULL;
+    if(f){
+        free_list_players(courant);
+    }
     return 0;
 }
 
@@ -141,15 +145,16 @@ void list_print(list_player *list){
     return;
 }
 
-void list_destroy(list_player *l)
+void free_list_players(list_player *l)
 {
     while (l != NULL)
     {
         list_player *n = l->next;
+        free_player(l->p);
         free(l);
         l = n;
     }
-    return;
+    
 }
 
 int ready(list_player *l)

@@ -10,7 +10,7 @@ pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 void * move_ghosts(void *g){
     game * game = (struct game *) g;
     char message[20];
-    int b;
+    int b = 0;
     while(game->labyrinth->nb_ghosts!=0){
         struct pollfd poll_fds[1];
         poll(poll_fds, 0, 60000);
@@ -45,7 +45,7 @@ void * move_ghosts(void *g){
     return NULL;
 }
 
-//valgrind --leak-check=full --log-file="valgrind.log" ./server 2717
+//valgrind --leak-check=full --log-file="valgrind.log" ./server 2718
 //valgrind --tool='helgrind'
 void * connexion(void *info){
     char message[1024];
@@ -140,7 +140,7 @@ void * connexion(void *info){
             }else{
                 pthread_mutex_lock(&lock);
                 game * g = get_game(games_no_start, registered);
-                if(delete_player(g->players, id_player)==-1){
+                if(delete_player(g->players, id_player, 1)==-1){
                     if(send(socket_client,"DUNNO***",8,0)==-1){
                         perror("error send");
                         return NULL;
@@ -230,6 +230,7 @@ void * connexion(void *info){
     
     if(ready(game_play->players)){
         delete_game(games_no_start, registered, 0);
+        list_game_insertion(games_start, game_play);
         pthread_t th;
         pthread_create(&th,NULL, move_ghosts, game_play);
         if(game_play->items){
@@ -577,7 +578,11 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "IQUIT", 5)==0){
-            
+            if(send_gobye(socket_client,player,game_play)==-1){
+                perror("error send");
+                return NULL;
+            }
+            break;
         }else{
             printf("Message reçu non conforme : %s\n", message);
             close(socket_client);
@@ -585,19 +590,19 @@ void * connexion(void *info){
         }
     }
     /*Quand on sort de la boucle car on a reçu IQUIT*/
-    if(send_gobye(socket_client,player,game_play)==-1){
-        perror("error send");
-        return NULL;
-    }
+    
     return NULL;
 }
 
+void sig_handler(int signum){
+    free_list_games(games_no_start);
+    free_list_games(games_start);
+    signal(SIGINT,SIG_DFL);
+    kill(getpid(), SIGINT);
+}
+
 int main(int argc, char * argv[]) {
-    ip_multicast.s_addr = inet_addr("225.1.2.4");
-    strncpy(port, argv[1], 4);
-    port[4] = '\0'; 
-    games_no_start = create_list_game();
-    games_start = create_list_game();
+    signal(SIGINT,sig_handler);
     if(argc!=2){
         printf("Veuillez donner un numéro de port en argument\n");
         return -1;
@@ -607,6 +612,11 @@ int main(int argc, char * argv[]) {
         perror("error socket");
         return -1;
     }
+    ip_multicast.s_addr = inet_addr("225.1.2.4");
+    games_no_start = create_list_game();
+    games_start = create_list_game();
+    strncpy(port, argv[1], 4);
+    port[4] = '\0'; 
     struct sockaddr_in adresse;
     adresse.sin_family = AF_INET;
     adresse.sin_port = htons(atoi(argv[1]));
@@ -624,7 +634,7 @@ int main(int argc, char * argv[]) {
                 memcpy(info, &socket_client, sizeof(int));
                 memcpy(info+sizeof(int), &adresse.sin_addr, sizeof(adresse.sin_addr));
                 pthread_t th;
-                pthread_create(&th,NULL, connexion, info);
+                pthread_create(&th,NULL , connexion, info);
             }
         }
         else{

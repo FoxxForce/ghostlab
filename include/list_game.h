@@ -47,7 +47,7 @@ void list_game_destroy(list_game *l);
 game * get_game(list_game * games, uint8_t m);
 
 int delete_game(list_game *l, uint8_t m, int f);
-
+void free_list_games(list_game * l);
 
 
 
