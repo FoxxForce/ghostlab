@@ -9,11 +9,13 @@ public class Request{
     private int portMulticast;
     private String ipMulticast;
     private String port;
+    private boolean registered;
     public Request(BufferedReader br, PrintWriter pw, OutputStream os, String port){
         this.br = br;
         this.pw = pw;
         this.os = os;
         this.port = port;
+        this.registered = false;
     }
     
     public int getPortMulticast(){
@@ -45,6 +47,10 @@ public class Request{
                 sendRequestSIZE();
                 recvReplySIZE();
             }else if(req.equals("START")){
+                if(!registered){
+                    System.out.println("Vous devez être inscrit dans une partie");
+                    return true;
+                }
                 sendRequestSTART();
                 recvReplySTART();
                 return false;
@@ -396,6 +402,7 @@ public class Request{
             System.out.println(req);
         }
         if(req.substring(0,5).equals("REGOK")){
+            registered = true;
             byte m = (byte) buf[6];
             System.out.println("Partie créée ! Vous etes inscrit dans la partie " + m);
         }else if(req.substring(0,8).equals("REGNO***")){
@@ -413,6 +420,7 @@ public class Request{
             System.out.println(req);
         }
         if(req.substring(0,5).equals("REGOK")){
+            registered = true;
             byte m = (byte) buf[6];
             System.out.println("Vous etes inscrit dans la partie " + m);
         }else if(req.substring(0,8).equals("REGNO***")){
@@ -431,6 +439,7 @@ public class Request{
             System.out.println(req);
         }
         if(req.substring(0,5).equals("UNROK")){
+            registered = false;
             byte m = (byte) buf[6];
             System.out.println("Vous avez bien été désinscrit de la partie " + m);
         }else if(req.substring(0,8).equals("DUNNO***")){
