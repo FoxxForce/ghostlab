@@ -64,10 +64,21 @@ void * connexion(void *info){
     if(send_list_game(socket_client, games_no_start, lock)==-1){
         return NULL;
     }
-
+    int recu;
     while(strcmp(message, "START***") || registered==0){
-        int recu = recv(socket_client, message, 50, 0);
+        recu = 0;
+        memset(message, 0, sizeof(char)*1024);
+        while(recu<50 && strncmp(message+recu-3, "***", 3)!=0){
+            recu += recv(socket_client, message+recu, 50-recu, 0);
+        }
         if(recu<=0){
+            if(registered!=0){
+                pthread_mutex_lock(&lock);
+                game * g = get_game(games_no_start, registered);
+                delete_player(g->players, id_player, 1);
+                g->nb_player -= 1;
+                pthread_mutex_unlock(&lock);
+            }
             perror("error recv");
             return NULL;
         }
@@ -76,6 +87,10 @@ void * connexion(void *info){
             printf("%s\n", message);
         }
         if(strncmp(message, "NEWPL", 5)==0){
+            printf("%d\n", recu);
+            if(check_newpl(message, recu)==0){
+                goto error;
+            }
             if(registered!=0){
                 if (send(socket_client,"REGNO***",8,0)==-1){
                     perror("error send");
@@ -94,6 +109,9 @@ void * connexion(void *info){
             nb_games+=1;
         }  
         else if(strncmp(message, "REGIS", 5)==0){
+            if(check_regis(message, recu)==0){
+                goto error;
+            }
             if(registered!=0){
                 if (send(socket_client,"REGNO***",8,0)==-1){
                     perror("error send");
@@ -114,9 +132,15 @@ void * connexion(void *info){
             }
         }
         else if(strncmp(message, "GAME?", 5)==0){
+            if(check_game(message, recu)==0){
+                goto error;
+            }
             send_list_game(socket_client, games_no_start, lock);
         }
         else if(strncmp(message, "LIST?", 5)==0){
+            if(check_list(message, recu)==0){
+                goto error;
+            }
             uint8_t m = 0;
             memcpy(&m,message+6, sizeof(char));
             pthread_mutex_lock(&lock);
@@ -125,6 +149,9 @@ void * connexion(void *info){
             send_list_player(socket_client, g, m, lock);
         }
         else if(strncmp(message, "SIZE?", 5)==0){
+            if(check_size(message, recu)==0){
+                goto error;
+            }
             if (send_size_labyrinth(socket_client,games_no_start,message+5, lock)==-1){
             	perror("SIZE?");
             	return NULL;
@@ -132,6 +159,9 @@ void * connexion(void *info){
             
         }
         else if(strcmp(message, "UNREG***")==0){
+            if(check_unreg(message, recu)==0){
+                goto error;
+            }
             if(registered==0){
                 if (send(socket_client,"DUNNO***",8,0)==-1){
                     perror("error send");
@@ -147,8 +177,9 @@ void * connexion(void *info){
                     }
                     continue;
                 }
-                pthread_mutex_unlock(&lock);
                 g->nb_player -= 1;
+                pthread_mutex_unlock(&lock);
+                
                 if(send_unrok(socket_client, registered)==-1){
                     perror("UNROK");
                     return NULL;
@@ -157,6 +188,9 @@ void * connexion(void *info){
             }
         } 
         else if(strcmp(message, "ITMON***")==0){
+            if(check_itmon(message, recu)==0){
+                goto error;
+            }
             if(registered==0){
                 if (send(socket_client,"DUNNO***",8,0)==-1){
                     perror("error send");
@@ -185,6 +219,9 @@ void * connexion(void *info){
             }
         }
         else if(strcmp(message, "CHEAT***")==0){
+            if(check_cheat(message, recu)==0){
+                goto error;
+            }
             if(registered==0){
                 if (send(socket_client,"DUNNO***",8,0)==-1){
                     perror("error send");
@@ -213,6 +250,9 @@ void * connexion(void *info){
             }
         }
         else if(strcmp(message, "START***")==0 ){
+            if(check_start(message, recu)==0){
+                goto error;
+            }
             if(registered==0){
                 printf("Message START reçu avant d'être inscrit à une partie: %s\n", message);
                 close(socket_client);
@@ -258,7 +298,11 @@ void * connexion(void *info){
     send_posit(socket_client, player);
     
     while(strcmp(message, "IQUIT***")){
-        int recu = recv(socket_client, message, 250, 0);
+        recu = 0;
+        memset(message, 0, sizeof(char)*1024);
+        while(recu<250 && strncmp(message+recu-3, "***", 3)!=0){
+            recu += recv(socket_client, message+recu, 250-recu, 0);
+        }
         if(recu<=0){
             perror("error recv");
             return NULL;
@@ -277,31 +321,18 @@ void * connexion(void *info){
         if(VERB){
             printf("%s\n", message);
         }
-        if(strncmp(message, "UPMOV", 5)==0){
+        if(strncmp(message, "UPMOV", 5)==0 || strncmp(message, "RIMOV", 5)==0 || strncmp(message, "LEMOV", 5)==0 || strncmp(message, "DOMOV", 5)==0) {
+            if(check_mov(message, recu)==0){
+                goto error;
+            }
             if(send_move(game_play,player,socket_client,message)==-1){
                 perror("error send");
                 return NULL;
             }
-        }
-        else if(strncmp(message, "RIMOV", 5)==0){
-            if(send_move(game_play,player,socket_client,message)==-1){
-                perror("error send");
-                return NULL;
+        }else if(strncmp(message, "SEND?", 5)==0){
+            if(check_send(message, recu)==0){
+                goto error;
             }
-        }
-        else if(strncmp(message, "LEMOV", 5)==0){
-            if(send_move(game_play,player,socket_client,message)==-1){
-                perror("error send");
-                return NULL;
-            }
-        }
-        else if(strncmp(message, "DOMOV", 5)==0){
-            if(send_move(game_play,player,socket_client,message)==-1){
-                perror("error send");
-                return NULL;
-            }
-        }
-        else if(strncmp(message, "SEND?", 5)==0){
             char id[9];
             strncpy(id, message+6, 8);
             id[8] ='\0';
@@ -330,12 +361,18 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "GLIS?***",8)==0){
-           if(send_list_player_in_game(game_play,socket_client)==-1){
+           if(check_glis(message, recu)==0){
+                goto error;
+            }
+            if(send_list_player_in_game(game_play,socket_client)==-1){
                 perror("error send");
                 return NULL;
             }
          }
         else if(strncmp(message, "MALL?", 5)==0){
+            if(check_mall(message, recu)==0){
+                goto error;
+            }
             if(message[5]!=' ' || strcmp(message+recu-3, "***")!=0){
                 perror("error Protocol");
                 close(socket_client);
@@ -352,6 +389,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strcmp(message, "ITEM?***")==0){
+            if(check_item(message, recu)==0){
+                goto error;
+            }
             if(game_play->items){
                 if(send_item(player, socket_client, game_play->lock)==-1){
                     perror("error send");
@@ -364,6 +404,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "ITTEL", 5)==0){
+            if(check_ittel(message, recu)==0){
+                goto error;
+            }
             if(game_play->items){
                 if(send_ittel(socket_client, player, game_play, message)==-1){
                     perror("error send");
@@ -376,6 +419,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strcmp(message, "ITBON***")==0){
+            if(check_itbon(message, recu)==0){
+                goto error;
+            }
             if(game_play->items){
                 if(send_itbon(socket_client, player)==-1){
                     perror("error send");
@@ -388,6 +434,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "ITTRA", 5)==0){
+            if(check_ittra(message, recu)==0){
+                goto error;
+            }
             if(game_play->items){
                 if(send_ittra(socket_client, player, game_play, message)==-1){
                     perror("error send");
@@ -399,9 +448,12 @@ void * connexion(void *info){
                     return NULL;
                 }
             }
-        }else if(strncmp(message, "KILLF", 5)==0){
+        }else if(strncmp(message, "KILLG", 5)==0){
+            if(check_killg(message, recu)==0){
+                goto error;
+            }
             if(player->cheat){
-                if(send_killf(game_play, player,socket_client)==-1){
+                if(send_killg(game_play, player,socket_client)==-1){
                     perror("error send");
                     return NULL;
                 }
@@ -412,6 +464,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "LABSH", 5)==0){
+            if(check_labsh(message, recu)==0){
+                goto error;
+            }
             pthread_mutex_lock(&game_play->lock);
             if(player->cheat){
                 pthread_mutex_unlock(&game_play->lock);
@@ -427,6 +482,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "GODME", 5)==0){
+            if(check_godme(message, recu)==0){
+                goto error;
+            }
             pthread_mutex_lock(&game_play->lock);
             if(player->cheat && player->godmode==0){
                 player->godmode = 1;
@@ -451,6 +509,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "UNGOD", 5)==0){
+            if(check_ungod(message, recu)==0){
+                goto error;
+            }
             pthread_mutex_lock(&game_play->lock);
             if(player->cheat && player->godmode){
                 player->godmode = 0;
@@ -473,6 +534,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "GIVCH", 5)==0){
+            if(check_givch(message, recu)==0){
+                goto error;
+            }
             char id[9];
             strncpy(id, message+6, 8);
             id[8] ='\0';
@@ -517,6 +581,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "ITINF", 5)==0){
+            if(check_itinf(message, recu)==0){
+                goto error;
+            }
             pthread_mutex_lock(&game_play->lock);
             if(player->cheat && player->itemInf == 0 && game_play->items){
                 player->itemInf = 1;
@@ -554,6 +621,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "NOINF", 5)==0){
+            if(check_noinf(message, recu)==0){
+                goto error;
+            }
             pthread_mutex_lock(&game_play->lock);
             if(player->cheat && player->itemInf && game_play->items){
                 player->itemInf = 0;
@@ -582,6 +652,9 @@ void * connexion(void *info){
                 }
             }
         }else if(strncmp(message, "IQUIT", 5)==0){
+            if(check_iquit(message, recu)==0){
+                goto error;
+            }
             if(send_gobye(socket_client,player,game_play)==-1){
                 perror("error send");
                 return NULL;
@@ -593,7 +666,11 @@ void * connexion(void *info){
             return NULL;
         }
     }
-    /*Quand on sort de la boucle car on a reçu IQUIT*/
+    
+    error:
+        printf("Message reçu non conforme : %s\n", message);
+        close(socket_client);
+        return NULL;
     
     return NULL;
 }

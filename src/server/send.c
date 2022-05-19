@@ -954,7 +954,7 @@ int send_FGONE(char * ip, char *port, player *p){
     return send_udp(ip, port, message);
 }
 
-int send_killf(game* game, player* player, int socket){
+int send_killg(game* game, player* player, int socket){
     labyrinth* lab = game->labyrinth;
     int nbFantIni = lab->nb_ghosts;
     int score = atoi(player->score);

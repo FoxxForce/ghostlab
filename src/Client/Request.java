@@ -99,9 +99,9 @@ public class Request{
             }else if(req.equals("ITTRA")){
                 sendRequestITTRA();
                 return recvReplyITTRA();
-            }else if(req.equals("KILLF")){
-                sendRequestKILLF();
-                return recvReplyKILLF();
+            }else if(req.equals("KILLG")){
+                sendRequestKILLG();
+                return recvReplyKILLG();
             }else if(req.equals("LABSH")){
                 sendRequestLABSH();
                 return recvReplyLABSH();
@@ -122,7 +122,7 @@ public class Request{
                 return recvReplyNOINF();
             }else if(req.equals("GLIS?")){
                 sendRequestGLIS();
-                return recvReplyGlis();
+                return recvReplyGLIS();
             }else if(req.equals("IQUIT")){
                 sendRequestIQUIT();
                 return recvReplyIQUIT();
@@ -181,6 +181,10 @@ public class Request{
     public void sendRequestSIZE() throws Exception{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez le numéro de la partie :");
+        while(!in.hasNextInt()){
+            in.next();
+            System.out.println("Veuillez entrer un entier");
+        }
         int val = in.nextInt();
         byte m = (byte)val;
         byte[] mess = "SIZE? m***".getBytes();
@@ -202,6 +206,10 @@ public class Request{
     public void sendRequestLIST() throws Exception{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez le numéro de la partie :");
+        while(!in.hasNextInt()){
+            in.next();
+            System.out.println("Veuillez entrer un entier");
+        }
         int val = in.nextInt();
         byte m = (byte)val;
         byte[] mess = "LIST? m***".getBytes();
@@ -223,8 +231,11 @@ public class Request{
         System.out.println("Entrez un identifiant (8 caractères exactement) :");
         String id = in.nextLine() +"aaaaaaaa";
         System.out.println("Entrez le numéro de la partie :");
+        while(!in.hasNextInt()){
+            in.next();
+            System.out.println("Veuillez entrer un entier");
+        }
         byte m = (byte)in.nextInt();
-        
         String s = "REGIS "+id.substring(0,8)+" "+port+ " " + "m***";
         byte[] message = s.getBytes();
         message[20] = m;
@@ -308,8 +319,8 @@ public class Request{
         pw.flush();
     }
 
-    public void sendRequestKILLF(){
-        pw.print("KILLF***");
+    public void sendRequestKILLG(){
+        pw.print("KILLG***");
         pw.flush();
     }
 
@@ -354,7 +365,10 @@ public class Request{
     public void recvReplySTART() throws Exception{
         System.out.println("En attente que la partie commence");
         char[] buf = new char[39];
-        br.read(buf,0,39);
+        int recu = 0;
+        while(recu<39 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 39-recu);
+        }
         String req = new String(buf);
         if(req.substring(0,5).equals("WELCO")){
             byte m = (byte) buf[6];
@@ -373,7 +387,10 @@ public class Request{
 
     public boolean recvReplyMOV() throws Exception{
         char[] buf = new char[21];
-        br.read(buf,0,21);
+        int recu = 0;
+        while(recu<21 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 21-recu);
+        }
         String req = new String(buf);
         if(req.substring(0,5).equals("MOVE!")){
             String x = req.substring(6,9);
@@ -396,7 +413,10 @@ public class Request{
 
     public void recvReplyNEWPL() throws Exception{
         char[] buf = new char[10];
-        br.read(buf,0,10);
+        int recu = 0;
+        while(recu<10 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 10-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -413,8 +433,11 @@ public class Request{
     }
 
     public void recvReplyREGIS() throws Exception{
-         char[] buf = new char[10];
-        br.read(buf,0,10);
+        char[] buf = new char[10];
+        int recu = 0;
+        while(recu<10 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 10-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -433,7 +456,10 @@ public class Request{
 
     public void recvReplyUNREG() throws Exception{
         char[] buf = new char[10];
-        br.read(buf,0,10);
+        int recu = 0;
+        while(recu<10 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 10-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -451,7 +477,10 @@ public class Request{
     }
     public void recvReplySIZE() throws Exception{
         char[] buf = new char[16];
-        br.read(buf,0,16);
+        int recu = 0;
+        while(recu<16 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 16-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -469,13 +498,20 @@ public class Request{
     }
     public void recvReplyGAME() throws Exception{
         char[] buf = new char[10];
-        br.read(buf,0,10);
+        int recu = 0;
+        while(recu<10 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 10-recu);
+        }
         String req = new String(buf);
         if(req.substring(0,5).equals("GAMES")){
             byte nbGames = (byte) buf[6];
             System.out.println("Il y a actuellement "+nbGames+" parties disponibles.");
             buf = new char[12*nbGames];
-            br.read(buf,0,12*nbGames);
+            recu = 0;
+            while(recu<12*nbGames){
+                recu += br.read(buf, recu, 12*nbGames-recu);
+            }
+            
             if(Client.VERB){
                 System.out.println(req + new String(buf));
             }
@@ -488,14 +524,20 @@ public class Request{
     }
     public void recvReplyLIST() throws Exception{
         char[] buf = new char[12];
-        br.read(buf,0,12);
+        int recu = 0;
+        while(recu<12 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 12-recu);
+        }
         String req = new String(buf);
         if(req.substring(0,5).equals("LIST!")){
             byte numGame = (byte) buf[6];
             byte nbPlayers = (byte) buf[8];
             System.out.println("Il y a actuellement "+nbPlayers+" joueurs dans la partie " + numGame + ".");
             buf = new char[17*nbPlayers];
-            br.read(buf,0,17*nbPlayers);
+            recu = 0;
+            while(recu<17*nbPlayers){
+                recu += br.read(buf, recu, 17*nbPlayers-recu);
+            }
             StringBuffer message = new StringBuffer();
             if(Client.VERB){
                 System.out.println(req + message);
@@ -516,22 +558,29 @@ public class Request{
         }
     }
 
-    public boolean recvReplyGlis() throws Exception{
+    public boolean recvReplyGLIS() throws Exception{
         char[] buf = new char[10];
-        br.read(buf,0,10);
+        int recu = 0;
+        System.out.println("DS");
+        while(recu<10 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 10-recu);
+        }
         String req = new String(buf);
         if(req.substring(0,5).equals("GLIS!")){
             byte nbPlayers = (byte) buf[6];
             System.out.println("Il y a actuellement "+nbPlayers+" joueurs dans la partie courante.");
-            buf = new char[30*nbPlayers+1];
-            br.read(buf,0,30*nbPlayers+1);
+            buf = new char[30*nbPlayers];
+            recu = 0;
+            while(recu<30*nbPlayers){
+                recu += br.read(buf, recu, 30*nbPlayers-recu);
+            }
             StringBuffer message = new StringBuffer();
             if(Client.VERB){
                 System.out.println(req + message);
             }
-            message.append(buf, 0, 30*nbPlayers+1);
-            for(int i=0; i<nbPlayers*30+1-30; i+=30){
-                System.out.println(message.substring(i+6,i+27));
+            message.append(buf, 0, 30*nbPlayers);
+            for(int i=0; i<nbPlayers; i++){
+                System.out.println(message.substring(6+30*i,27+30*i));
             }
            
             
@@ -545,7 +594,10 @@ public class Request{
     }
     public void recvReplyITMON() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -561,7 +613,10 @@ public class Request{
 
     public void recvReplyPOSIT() throws Exception{
         char[] buf = new char[25];
-        br.read(buf,0,25);
+        int recu = 0;
+        while(recu<25 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 25-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -575,7 +630,10 @@ public class Request{
 
     public boolean recvReplyMALL() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -593,7 +651,10 @@ public class Request{
 
     public boolean recvReplySEND() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -616,7 +677,10 @@ public class Request{
 
     public boolean recvReplyITEM() throws Exception{
         char[] buf = new char[14];
-        br.read(buf,0,14);
+        int recu = 0;
+        while(recu<14 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 14-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
                 System.out.println(req);
@@ -639,7 +703,10 @@ public class Request{
 
     public boolean recvReplyITBON() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -667,7 +734,10 @@ public class Request{
     }
     public boolean recvReplyITTEL() throws Exception{
         char[] buf = new char[16];
-        br.read(buf,0,16);
+        int recu = 0;
+        while(recu<16 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 16-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -691,7 +761,10 @@ public class Request{
 
     public boolean recvReplyITTRA() throws Exception{
         char[] buf = new char[16];
-        br.read(buf,0,16);
+        int recu = 0;
+        while(recu<16 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 16-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -715,7 +788,10 @@ public class Request{
 
     public void recvReplyCHEAT() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -729,9 +805,12 @@ public class Request{
         }
     }
 
-    public boolean recvReplyKILLF() throws Exception{
+    public boolean recvReplyKILLG() throws Exception{
         char[] buf = new char[22];
-        br.read(buf,0,22);
+        int recu = 0;
+        while(recu<22 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 22-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
@@ -744,20 +823,26 @@ public class Request{
             System.out.println("Partie terminée ! BYE");
             return false;
         }else{
-             System.out.println("Erreur recvReplyKILLF" + req);
+             System.out.println("Erreur recvReplyKILLG" + req);
         }
         return true;
     }
 
     public boolean recvReplyLABSH() throws Exception{
         char[] buf1 = new char[12];
-        br.read(buf1,0,12);
+        int recu = 0;
+        while(recu<12 && (recu<3 || (buf1[recu-3]!='*' || buf1[recu-2]!='*' || buf1[recu-1]!='*'))){
+            recu += br.read(buf1, recu, 12-recu);
+        }
         String req1 = new String(buf1);
         if(req1.substring(0,5).equals("SHOW!")){
             short h = (short) (buf1[6] + buf1[7]);
             short w = (short) (buf1[9] + buf1[10]);
             char[] buf2 = new char[h*w+3];
-            br.read(buf2,0,h*w+3);
+            recu = 0;
+            while(recu<h*w+3){
+                recu += br.read(buf2, recu, h*w+3-recu);
+            }
             String req2 = new String(buf2);
             System.out.println("Voici la disposition actuelle du labyrinthe :");
             for(int i = 0; i<req2.length()-w+3; i+=w){
@@ -776,7 +861,10 @@ public class Request{
 
     public boolean recvReplyGODME() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(req.equals("GODON***")){
             System.out.println("God mode activé.");
@@ -795,7 +883,10 @@ public class Request{
 
     public boolean recvReplyUNGOD() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(req.equals("GDOFF***")){
             System.out.println("God mode désactivé.");
@@ -814,7 +905,10 @@ public class Request{
 
     public boolean recvReplyGIVCH() throws Exception{
         char[] buf = new char[17];
-        br.read(buf,0,17);
+        int recu = 0;
+        while(recu<17 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 17-recu);
+        }
         String req = new String(buf);
         if(req.substring(0,5).equals("GAVE!")){
             String id = req.substring(6,14);
@@ -836,7 +930,10 @@ public class Request{
 
     public boolean recvReplyITINF() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(req.equals("INFON***")){
             System.out.println("Mode item infini activé.");
@@ -857,7 +954,10 @@ public class Request{
 
     public boolean recvReplyNOINF() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(req.equals("INOFF***")){
             System.out.println("Mode item infini désactivé.");
@@ -878,7 +978,10 @@ public class Request{
 
     public boolean recvReplyIQUIT() throws Exception{
         char[] buf = new char[8];
-        br.read(buf,0,8);
+        int recu = 0;
+        while(recu<8 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
+            recu += br.read(buf, recu, 8-recu);
+        }
         String req = new String(buf);
         if(Client.VERB){
             System.out.println(req);
