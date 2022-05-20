@@ -1,5 +1,17 @@
 # GhostLab
 
+## Compilation et Exécution: 
+
+Pour compiler le projet: il faut se exécuter le makefile dans le répertoire ghostlab. 
+Pour exécuter le serveur: il faut lancer la commande: 
+                                     ./server port
+où port est le port tcp du serveur. 
+Pour exécuter le client: il faut lancer la commande: 
+                                    java Client portUdp machine portserveur 
+où portUdp est le port udp du client
+machine est la machine où tourne le serveur
+et portserveur est le port du serveur. 
+
 ## Extensions :
 
 ### Mode ITEMS et CHEAT :
@@ -29,23 +41,23 @@ ITEM? :
  
 Réponses :
 
-> ITEM! item1 item2 item3*** - si c'est bon, item1,2 et 3 sont des entiers de taille 1
+> ITEM! item1 item2 item3*** - si c'est bon, item1,2 et 3 sont des entiers codés sur 1 octet. 
  
 > ITOFF*** - si le mode ITEMS n'est pas activé
  
 ITTEL :
  
-> ITTEL x y*** - se téléporte aux coordonnées x y, avec x et y des entiers de taille 3
+> ITTEL x y*** - se téléporte aux coordonnées x y, avec x et y des entiers codés sur 3 octets
  
 Réponses :
 
-> TELOK x y*** - si c'est bon, avec x et y des entiers de taille 3
+> TELOK x y*** - si c'est bon, avec x et y des entiers codés sur 3 octets.
  
-> NOITM*** - si vous ne possédez pas d'item téléportation
+> NOITM*** - si vous ne possédez pas d'item téléportation.
  
-> DUNNO*** - si c'est un emplacement impossible (l'item n'est pas consommé)
+> DUNNO*** - si c'est un emplacement impossible (l'item n'est pas consommé).
 
-> ITOFF*** - si le mode ITEMS n'est pas activé
+> ITOFF*** - si le mode ITEMS n'est pas activé.
  
 ITBON :
  
@@ -63,27 +75,27 @@ Réponses :
  
 ITTRA :
  
-> ITTRA x y*** - pose un piège à l'emplacement x y, avec x et y des entiers de taille 3
+> ITTRA x y*** - pose un piège à l'emplacement x y, avec x et y des entiers codés sur 3 octets.
  
 Réponses :
 
-> TRAOK x y*** - si c'est bon, avec x et y des entiers de taille 3
+> TRAOK x y*** - si c'est bon, avec x et y des entiers codés sur 3 octets. 
  
-> NOITM*** - si vous ne possédez pas d'item trap
+> NOITM*** - si vous ne possédez pas d'item trap.
  
-> DUNNO*** - si c'est un emplacement impossible (l'item n'est pas consommé)
+> DUNNO*** - si c'est un emplacement impossible (l'item n'est pas consommé).
 
-> ITOFF*** - si le mode ITEMS n'est pas activé
+> ITOFF*** - si le mode ITEMS n'est pas activé.
  
 KILLF :
  
-> KILLF*** - récupère tous les fantomes dans la partie, et termine la partie
+> KILLF*** - récupère tous les fantomes dans la partie, et termine la partie. 
  
 Réponses :
 
-> KILAL id p*** - si c'est bon, avec id(l'id de l'utilisateur) caractères de taille 8 et p(le score) caractères de taille 4
+> KILAL id p*** - si c'est bon, avec id(l'id de l'utilisateur) qui est une chaîne de caractères formées de exactement 8 caractères et p(le score) une chaîne de caractères formées de 4 caractères.
  
->FGONE id p+++ - message multi diffusé pour alerter de l'obtention des fantomes, avec id(l'id de l'utilisateur) caractères de taille 8 et p(le score) caractères de taille 4
+>FGONE id p+++ - message multi diffusé pour alerter de l'obtention des fantomes, avec id(l'id de l'utilisateur) qui est une chaîne de caractères formées de exactement 8 caractères et p(le score) une chaîne de caractères formées de 4 caractères.
 
 > CHOFF*** - si le mode CHEAT n'est pas activé
  
@@ -93,7 +105,7 @@ LABSH :
  
 Réponses :
 
-> SHOW! h w lab*** - si c'est bon, avec h et w des entiers de taille 2 et lab une suite de caractère de taille h*w
+> SHOW! h w lab*** - si c'est bon, avec h et w des entiers codés sur 2 octets et lab une suite de caractère de taille h*w
 
 > CHOFF*** - si le mode CHEAT n'est pas activé
 
@@ -123,11 +135,11 @@ Réponses :
  
 GIVCH :
  
-> GIVCH id*** - donne le cheat mode à un joueur avec id son identifiant sur 8 caractères
+> GIVCH id*** - donne le cheat mode à un joueur avec id son identifiant qui est une chaîne de caractères formée d'exactement 8 caractères.
  
 Réponses :
 
-> GAVE! id*** - si c'est bon, avec id étant l'id du destinataire sur 8 caractères, MESSP est aussi envoyé pour l'avertir
+> GAVE! id*** - si c'est bon, avec id étant l'id du destinataire qui est une chaîne de caractères formée d'exactement 8 caractères., MESSP est aussi envoyé pour l'avertir
 
 > HASCH*** - si le destinataire a déjà le cheat mode
  
