@@ -152,7 +152,7 @@ void * connexion(void *info){
                     continue;
                 }else{
                     
-                     if(send_resize_labyrinth(socket_client,g,message+5)==-1){
+                     if(send_resize_labyrinth(socket_client,g,message)==-1){
                         perror("error send");
                         return NULL;
                     }
