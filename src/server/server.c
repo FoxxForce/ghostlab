@@ -130,6 +130,34 @@ void * connexion(void *info){
                 nb_games+=1;
             }
         }
+        else if(strncmp(message, "RESIZ",5)==0){
+            if(registered==0){
+                if (send(socket_client,"DUNNO***",8,0)==-1){
+                    perror("error send resiz");
+                    return NULL;
+                }
+            }
+            else{
+                pthread_mutex_lock(&lock);
+                game * g = get_game(games_no_start, registered);
+                player * head = get_head_player(g->players);
+                pthread_mutex_unlock(&lock);
+                if(strncmp(id_player, head->id, 8)!=0 ){
+                    if(send(socket_client,"DUNNO***",8,0)==-1){
+                        perror("error send resiz");
+                        return NULL;
+                    }
+                    continue;
+                }else{
+                    
+                     if(send_resize_labyrinth(socket_client,g,message+5)==-1){
+                        perror("error send");
+                        return NULL;
+                    }
+                }
+                
+        }
+        }
         else if(strncmp(message, "GAME?", 5)==0){
             if(check_game(message, recu)==0){
                 goto error;

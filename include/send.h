@@ -44,4 +44,5 @@ int send_list_player_in_game(game* game,int socket);
 int send_gobye(int socket, player * p, game* game);
 int send_ittra(int socket, player *p, game * g, char *message);
 int send_penal(char * ip, char *port, player *p);
+int send_resize_labyrinth(int socket, game *game,char buff [50]);
 #endif //SEND

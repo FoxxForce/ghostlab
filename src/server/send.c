@@ -1059,3 +1059,41 @@ int send_gobye(int socket, player * p, game* game){
     close(socket);
     return 0;
 }
+
+int send_resize_labyrinth(int socket, game *game,char buff [50]){
+    if(buff[0]!= ' '){
+        perror("error Espace");
+        return -1;
+    }
+    printf("%s\n",buff);
+
+    uint16_t h ;
+    uint16_t w ;
+    uint8_t nb_ghosts;
+    int position = 1;
+    memcpy(&h, buff+position, sizeof(uint16_t));
+    position += sizeof(uint16_t)+1;
+    h=ntohs(h);
+    memcpy(&w, buff+position, sizeof(uint16_t));
+    printf("%s\n",buff+position);
+    w=ntohs(w);
+    position += sizeof(uint16_t)+1;
+    memcpy(&nb_ghosts, buff+position, sizeof(uint8_t));
+    nb_ghosts=nb_ghosts;
+    position += sizeof(uint8_t);
+    pthread_mutex_lock(&game->lock);
+    labyrinth * lab = create_labyrinth(h,w,nb_ghosts);
+    if(lab==NULL){
+        perror("error create labyrinth");
+        return -1;
+    }
+    free_labyrinth(game->labyrinth);
+    game->labyrinth=lab;
+    pthread_mutex_unlock(&game->lock);
+    if(send(socket,"RESOK***",8,0)==-1){
+        perror("error send Reply");
+        return -1;
+    }
+
+    return 0;
+}
