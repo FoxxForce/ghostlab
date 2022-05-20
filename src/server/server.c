@@ -131,6 +131,9 @@ void * connexion(void *info){
             }
         }
         else if(strncmp(message, "RESIZ",5)==0){
+            if(check_regis(message, recu)==0){
+                goto error;
+            }
             if(registered==0){
                 if (send(socket_client,"DUNNO***",8,0)==-1){
                     perror("error send resiz");

@@ -198,3 +198,10 @@ int check_noinf(char * message, int length){
     }
     return 0;
 }
+
+int check_resiz(char * message, int length){
+    if(length==16 && message[5]==' ' && message[8]==' ' && message[11]==' ' && strncmp(message, "RESIZ", 5)==0 && strncmp(message+length-3, "***", 5)==0){
+        return 1;
+    }
+    return 0;
+}
