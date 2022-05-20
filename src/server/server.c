@@ -682,7 +682,6 @@ void * connexion(void *info){
             }
         }else if(strncmp(message, "IQUIT", 5)==0){
             if(check_iquit(message, recu)==0){
-                printf("ze\n");
                 goto error;
             }
             if(send_gobye(socket_client,player,game_play)==-1){
