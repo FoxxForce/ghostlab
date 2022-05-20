@@ -153,26 +153,14 @@ int register_to_aGame(int socket,struct list_game *games,char *message, pthread_
 
 
 
-int send_size_labyrinth(int socket,struct list_game *games,char buff[50], pthread_mutex_t lock){
-       if(buff[0]!= ' '){
-           	perror("error Protocol");
-      		return -1;   
-   	}
+int send_size_labyrinth(int socket,struct list_game *games,char * message, pthread_mutex_t lock){
 
-   	char id_game= buff[1];
+   	char id_game= message[6];
     uint8_t id = *(uint8_t*)&id_game;
 
-	char end[3]; 
-	strncpy(end,buff+2,3);
-	end[3]='\0';
-	if(strncmp(end, "***",3)!=0){
-		perror("error Protocol");
-      		return -1;
-	}
     pthread_mutex_lock(&lock);
     game* game= get_game(games,id_game);
     if(game==NULL){
-        
         if (send(socket,"DUNNO***",8,0)==-1){
             perror("error send");
             close(socket);
@@ -186,7 +174,7 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50], pthrea
     int position = 0;
     memcpy(reply+position,"SIZE! ",6);
     position+=sizeof(char)*6;
-    memcpy(reply+position,&id,sizeof(uint8_t));
+    memcpy(reply+position,&game->num,sizeof(uint8_t));
     position+=sizeof(uint8_t);
     memcpy(reply+position," ", sizeof(char));
     position += sizeof(char);

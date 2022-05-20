@@ -131,7 +131,6 @@ void * connexion(void *info){
         }
         else if(strncmp(message, "RESIZ",5)==0){
             if(check_resiz(message, recu)==0){
-                printf("ze\n");
                 goto error;
             }
             if(registered==0){
@@ -182,7 +181,7 @@ void * connexion(void *info){
             if(check_size(message, recu)==0){
                 goto error;
             }
-            if (send_size_labyrinth(socket_client,games_no_start,message+5, lock)==-1){
+            if (send_size_labyrinth(socket_client,games_no_start,message, lock)==-1){
             	perror("SIZE?");
             	return NULL;
             }
@@ -683,6 +682,7 @@ void * connexion(void *info){
             }
         }else if(strncmp(message, "IQUIT", 5)==0){
             if(check_iquit(message, recu)==0){
+                printf("ze\n");
                 goto error;
             }
             if(send_gobye(socket_client,player,game_play)==-1){
