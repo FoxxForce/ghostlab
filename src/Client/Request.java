@@ -63,6 +63,9 @@ public class Request{
             }else if(req.equals("CHEAT")){
                 sendRequestCHEAT();
                 recvReplyCHEAT();
+            }else if(req.equals("RESIZ")){
+                sendRequestRESIZ();
+                recvReplyRESIZ();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -198,7 +201,44 @@ public class Request{
         pw.print("GLIS?***");
         pw.flush();
     }
+     
+    public void sendRequestRESIZ() throws Exception{
+        
+        Scanner in = new Scanner(System.in);
+        //tant que hauteur et largeur ne sont pas entre 10 et 1000 on demande de rentrer une nouvelle valeur
+        short h;
+        short w;
+        byte g;
+        System.out.println("Entrez la nouvelle hauteur :");
+           while(!in.hasNextInt()){
+             in.next();
+                System.out.println("La hauteur doit être un entier compris entre 10 et 1000");
+            
+        }
+        h= (short)in.nextInt();
+        System.out.println("Entrez la nouvelle largeur :");
+           while(!in.hasNextInt()){
+            in.next();
+                System.out.println("La largeur doit être un entier compris entre 10 et 1000");
+            
+        }
+        w= (short)in.nextInt();
+         System.out.println("Entrez le nombre de fantômes :");
+              while(!in.hasNextInt()){
+                in.next();
+                System.out.println("Le nombre de fantômes doit être un entier compris entre 1 et 120");
+        }
+        g= (byte)in.nextInt();
+        byte[] mess = "RESIZ hh ll n***".getBytes();
+        mess[6] = (byte)((h >> 8) & 0xff);; 
+        mess[7] = (byte)(h & 0xff);
+        mess[9 ] = (byte)((w >> 8) & 0xff);
+        mess[10] = (byte)(w & 0xff);
+        mess[12] =(byte) g;
+        os.write(mess);
+        os.flush();
 
+    }
     public void sendRequestLIST() throws Exception{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez le numéro de la partie :");
@@ -409,6 +449,20 @@ public class Request{
             System.out.println("La partie n'a pas pu être créée");
         }else{
              System.out.println("Erreur recvReplyNEWPL" + req.substring(0,5));
+        }
+    }
+
+    public void recvReplyRESIZ() throws Exception{
+        char[] buf = new char[8];
+        br.read(buf,0,8);
+        String req = new String(buf);
+        if(Client.VERB){
+            System.out.println(req);
+        }
+        if(req.equals("RESOK***")){
+            System.out.println("Partie redimensionnée !  " );
+        }else{
+            System.out.println("Erreur recvReplyRESIZ " + req.substring(0,5));
         }
     }
 
