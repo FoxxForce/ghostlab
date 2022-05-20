@@ -480,9 +480,11 @@ public class Request{
             System.out.println(req);
         }
         if(req.equals("RESOK***")){
-            System.out.println("Partie redimensionnée !  " );
-        }else{
-            System.out.println("Erreur recvReplyRESIZ " + req.substring(0,5));
+            System.out.println("Partie redimensionnée !" );
+        }else if(req.equals("DUNNO***")){
+            System.out.println("Vous n'avez pas le droit de redimensionner le labyrinthe" );
+        }else {
+            System.out.println("Erreur recvReplyRESIZ " + req);
         }
     }
 

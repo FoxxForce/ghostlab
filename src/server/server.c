@@ -1,6 +1,6 @@
 #include "../../include/server.h"
 
-uint8_t nb_games = 10;
+uint8_t nb_games = 1;
 struct list_game * games_no_start;
 struct list_game * games_start;
 char port[5];
@@ -127,11 +127,11 @@ void * connexion(void *info){
                 registered=*(uint8_t*) &message[20];
                 strncpy(id_player,message+6,8);
                 id_player[8] = '\0';
-                nb_games+=1;
             }
         }
         else if(strncmp(message, "RESIZ",5)==0){
-            if(check_regis(message, recu)==0){
+            if(check_resiz(message, recu)==0){
+                printf("ze\n");
                 goto error;
             }
             if(registered==0){
