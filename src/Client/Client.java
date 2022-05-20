@@ -2,10 +2,18 @@ import java.io.*;
 import java.net.*;
 
 public class Client{
+    public static boolean isNumeric(String n) {
+        try {
+            int d = Integer.parseInt(n);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        return true;
+    }  
     public static boolean VERB = false;
     public static void main(String[] args){
         try{
-            if(args.length<3){
+            if(args.length<3 || !isNumeric(args[0]) || !isNumeric(args[2])){
                 System.out.println("3 arguments attendus : Port UDP, Adresse serveur et Port serveur");
                 return;
             }

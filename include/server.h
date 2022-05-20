@@ -16,7 +16,7 @@
 #include "send.h"
 #include <poll.h>
 #include <unistd.h>
-#include<signal.h>
-
-static const int VERB = 1;
+#include <signal.h>
+#include "protocol_check.h"
+static const int VERB = 0;
 #endif // SERVER

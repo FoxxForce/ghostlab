@@ -14,6 +14,7 @@
 #include <pthread.h>
 #include <errno.h>
 #include "list_game.h"
+#include "protocol_check.h"
 
 int send_list_game(int socket, struct  list_game * game, pthread_mutex_t lock);
 int send_list_player(int socket, struct game * game, uint8_t m, pthread_mutex_t lock);
@@ -34,7 +35,7 @@ int right_move(game *game, player * p, char *d);
 int send_item(player * p, int socket, pthread_mutex_t lock);
 int send_endgame(game* game);
 int send_ittel(int socket, player *p,  game * g, char *message);
-int send_killf(game* game, player* player, int socket);
+int send_killg(game* game, player* player, int socket);
 int send_FGONE(char * ip, char *port, player *p);
 int send_labsh(game* game, int socket);
 int send_givch(int socket, player* sender, player* reciever);

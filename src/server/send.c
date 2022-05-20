@@ -97,55 +97,25 @@ int send_list_player(int socket, struct game * game, uint8_t m, pthread_mutex_t 
 }
 
 
-int register_to_aGame(int socket,struct list_game *games,char buff[50], pthread_mutex_t lock){
+int register_to_aGame(int socket,struct list_game *games,char *message, pthread_mutex_t lock){
     /*Vérifier qu'il y'a un espace entre REGIS et id_player*/
-    if(buff[0]!= ' '){
-      perror("error Protocol");
-      return -1;
-    }
 
     /*Récupérer id du joueur*/ 
     char  id_player[9];
-    strncpy(id_player,buff+1,8);
+    strncpy(id_player,message+6,8);
     id_player[8] = '\0';
     /*Vérifier qu'il n'y a aucun espace dans id_player*/
-    if(strchr(id_player, ' ') != NULL)
-    {
-       perror("error id_player");
-       return -1;
-    }
-    
-    /*Vérifier qu'il y'a espace entre idjoueur et port joueur*/
-    if(buff[9]!= ' '){
-      perror("error Protocol");
-      return -1;
-    }
+
     
    /*Récupérer le port du joueur*/
     char port_player[5];
-    strncpy(port_player,buff+10,4);
+    strncpy(port_player,message+15,4);
     port_player[4] ='\0';
     /*Vérifier qu'il n'y a aucun espace dans port_player*/
-    if(strchr(port_player, ' ') != NULL)
-    {
-       perror("error port_player");
-       return -1;
-    }
    
     /*Vérifier qu'il y'a espace entre port joueur et id jeu*/
-    if(buff[14]!= ' '){
-      perror("error Protocol");
-      return -1;
-    }
-    uint8_t id_game=*(uint8_t*) &buff[15];
+    uint8_t id_game=*(uint8_t*) &message[20];
     
-    /*Vérifier qu'à la fin il y'a bien les 3 étoiles*/
-    char end[3]; 
-    strncpy(end,buff+16,3);
-    if(strncmp(end, "***",3)!=0){
-	perror("error Protocol");
-      	return -1;
-    }
     pthread_mutex_lock(&lock);
     game* game= get_game(games,id_game);
     if(game==NULL || exists_player(game->players, id_player)){
@@ -247,48 +217,22 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50], pthrea
 
 }
 
-int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t compteur, char *ip, char *port, pthread_mutex_t lock){
+int create_newGame(int socket,struct list_game *games,char *message,uint8_t compteur, char *ip, char *port, pthread_mutex_t lock){
     
-    if(buff[0]!= ' '){
-        perror("error Protocol");
-        return -1;
-    }
+    
     /*Récupérer id du joueur*/ 
     char  id_player[9];
-    strncpy(id_player,buff+1,8);
+    strncpy(id_player,message+6,8);
     id_player[8] = '\0'; 
-    /*Vérifier qu'il n'y a aucun espace dans id_player*/
-    if(strchr(id_player, ' ') != NULL)
-    {
-       perror("error id_player");
-       goto echec;
-    }
-    
-    /*Vérifier qu'il y'a espace entre idjoueur et port joueur*/
-    if(buff[9]!= ' '){
-      perror("error Protocol");
-      return -1;
-    }
-    
+
    /*Récupérer le port du joueur*/
     char port_player[5];
     
-    strncpy(port_player,buff+10,4);
+    strncpy(port_player,message+15,4);
     port_player[4]='\0';
-    /*Vérifier qu'il n'y a aucun espace dans port_player*/
-    if(strchr(port_player, ' ') != NULL)
-    {
-       perror("error port_player");
-       goto echec;
+    if(is_numeric(port_player, 4)==0 || is_alpha_numeric(id_player, 8)==0){
+        goto echec;
     }
-    char end[4]; 
-    strncpy(end,buff+14,3);
-    end[3]='\0';
-    if(strncmp(end, "***",3)!=0){
-        perror("error Protocol");
-        return -1;
-    }
-   
     /*Créer un joueur*/
     struct player * p= create_player(id_player,port_player);
     /*Créer une partie*/
@@ -321,6 +265,7 @@ int create_newGame(int socket,struct list_game *games,char buff[50],uint8_t comp
             perror("error send");
             return -1;
         }
+        return 0;
 
 }
 
@@ -954,7 +899,7 @@ int send_FGONE(char * ip, char *port, player *p){
     return send_udp(ip, port, message);
 }
 
-int send_killf(game* game, player* player, int socket){
+int send_killg(game* game, player* player, int socket){
     labyrinth* lab = game->labyrinth;
     int nbFantIni = lab->nb_ghosts;
     int score = atoi(player->score);
