@@ -87,18 +87,17 @@ void * connexion(void *info){
             printf("%s\n", message);
         }
         if(strncmp(message, "NEWPL", 5)==0){
-            printf("%d\n", recu);
             if(check_newpl(message, recu)==0){
                 goto error;
             }
-            if(registered!=0){
+            if(is_numeric(message+15, 4)==0 || is_alpha_numeric(message+6, 8)==0 || registered!=0){
                 if (send(socket_client,"REGNO***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
                 continue;
             }
-            else if(create_newGame(socket_client,games_no_start,message+5,nb_games, inet_ntoa(ip_multicast), port, lock)==-1){
+            else if(create_newGame(socket_client,games_no_start,message,nb_games, inet_ntoa(ip_multicast), port, lock)==-1){
                 perror("NEWPL");
                 return NULL;
             }
@@ -112,14 +111,14 @@ void * connexion(void *info){
             if(check_regis(message, recu)==0){
                 goto error;
             }
-            if(registered!=0){
+            if(is_numeric(message+15, 4)==0 || is_alpha_numeric(message+6, 8)==0 || registered!=0){
                 if (send(socket_client,"REGNO***",8,0)==-1){
                     perror("error send");
                     return NULL;
                 }
                 continue;
             }
-            int exist = register_to_aGame(socket_client,games_no_start,message+5, lock);
+            int exist = register_to_aGame(socket_client,games_no_start,message, lock);
             if(exist==-1){
                 perror("REGIS");
                 return NULL;

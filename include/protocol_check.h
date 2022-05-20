@@ -29,6 +29,6 @@ int check_ungod(char * message, int length);
 int check_givch(char * message, int length);
 int check_itinf(char * message, int length);
 int check_noinf(char * message, int length);
-
-
+int is_alpha_numeric(char *message, int length);
+int is_numeric(char *message, int length);
 #endif // PROTOCOL_CHECK

@@ -14,6 +14,7 @@
 #include <pthread.h>
 #include <errno.h>
 #include "list_game.h"
+#include "protocol_check.h"
 
 int send_list_game(int socket, struct  list_game * game, pthread_mutex_t lock);
 int send_list_player(int socket, struct game * game, uint8_t m, pthread_mutex_t lock);

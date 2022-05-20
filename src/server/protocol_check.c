@@ -1,5 +1,24 @@
 
 #include "../../include/protocol_check.h"
+int is_numeric(char *message, int length){
+    for(int i=0; i<length; i++){
+        if((message[i]>= '0' && message[i] <= '9')){
+           continue;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+int is_alpha_numeric(char *message, int length){
+   for(int i=0; i<length; i++){
+        if((message[i]>= '0' && message[i] <= '9') || (message[i]>='A' && message[i] <= 'Z') || (message[i]>='a' && message[i] <= 'z')){
+            continue;
+        }
+        return 0;
+    }
+    return 1;
+}
 int check_start(char * message, int length){
     if(length==8 && strncmp(message, "START***", 8)==0){
         return 1;
@@ -75,7 +94,7 @@ int check_iquit(char * message, int length){
 }
 
 int check_mov(char * message, int length){
-    if(length==12 && message[5]==' ' && (strncmp(message, "UPMOV", 5)==0 || strncmp(message, "RIMOV", 5)==0 || strncmp(message, "LEMOV", 5)==0 
+    if(is_numeric(message+6, 3) && length==12 && message[5]==' ' && (strncmp(message, "UPMOV", 5)==0 || strncmp(message, "RIMOV", 5)==0 || strncmp(message, "LEMOV", 5)==0 
         || strncmp(message, "DOMOV", 5)==0) && strncmp(message+length-3, "***", 3)==0){
         return 1;
     }
