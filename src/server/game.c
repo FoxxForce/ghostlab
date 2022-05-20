@@ -24,7 +24,7 @@ struct game * create_game(uint8_t num, player * p, char *ip, char * port ){
         exit(EXIT_FAILURE);
     }
     //Pour le moment j'ai mis hauteur et largeur à 10 après on pourra changer
-    g->labyrinth = create_labyrinth(777, 777, 20);
+    g->labyrinth = create_labyrinth(DEFAULT_H, DEFAULT_W, DEFAULT_F);
     return g;
 
 }

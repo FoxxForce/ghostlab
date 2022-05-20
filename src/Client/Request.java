@@ -543,8 +543,10 @@ public class Request{
         }
         if(req.substring(0,5).equals("SIZE!")){
             byte m = (byte) buf[6];
-            short h = (short) (buf[8] + buf[9]);
-            short w = (short) (buf[11] + buf[12]);
+            //(h >> 8) & 0xff);;
+            
+            short h = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
+            short w = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
             System.out.println("Partie " + m + " : " + "hauteur " + h + " largeur " + w);
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("La partie n'existe pas.");
@@ -892,8 +894,8 @@ public class Request{
         }
         String req1 = new String(buf1);
         if(req1.substring(0,5).equals("SHOW!")){
-            short h = (short) (buf1[6] + buf1[7]);
-            short w = (short) (buf1[9] + buf1[10]);
+            short h = (short) ((buf1[6] & 0xff) << 8 | (buf1[7] & 0xff));
+            short w = (short) ((buf1[9] & 0xff) << 8 | (buf1[10] & 0xff));
             char[] buf2 = new char[h*w+3];
             recu = 0;
             while(recu<h*w+3){

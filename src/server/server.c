@@ -696,13 +696,13 @@ void * connexion(void *info){
             return NULL;
         }
     }
-    
+    return NULL;
     error:
         printf("Message reçu non conforme : %s\n", message);
         close(socket_client);
         return NULL;
     
-    return NULL;
+    
 }
 
 void sig_handler(int signum){

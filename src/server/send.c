@@ -193,6 +193,7 @@ int send_size_labyrinth(int socket,struct list_game *games,char * message, pthre
     pthread_mutex_unlock(&lock);
 
     position+=sizeof(uint16_t);
+    printf("%u, %u, %u\n", ntohs(w), ntohs(h), game->num);
     memcpy(reply+position,"***",3);
     position+=sizeof(char)*3;
     reply[position]='\0';
