@@ -1,6 +1,6 @@
 #include "../../include/server.h"
 
-uint8_t nb_games = 10;
+uint8_t nb_games = 1;
 struct list_game * games_no_start;
 struct list_game * games_start;
 char port[5];
@@ -127,11 +127,10 @@ void * connexion(void *info){
                 registered=*(uint8_t*) &message[20];
                 strncpy(id_player,message+6,8);
                 id_player[8] = '\0';
-                nb_games+=1;
             }
         }
         else if(strncmp(message, "RESIZ",5)==0){
-            if(check_regis(message, recu)==0){
+            if(check_resiz(message, recu)==0){
                 goto error;
             }
             if(registered==0){
@@ -153,7 +152,7 @@ void * connexion(void *info){
                     continue;
                 }else{
                     
-                     if(send_resize_labyrinth(socket_client,g,message+5)==-1){
+                     if(send_resize_labyrinth(socket_client,g,message)==-1){
                         perror("error send");
                         return NULL;
                     }
@@ -182,7 +181,7 @@ void * connexion(void *info){
             if(check_size(message, recu)==0){
                 goto error;
             }
-            if (send_size_labyrinth(socket_client,games_no_start,message+5, lock)==-1){
+            if (send_size_labyrinth(socket_client,games_no_start,message, lock)==-1){
             	perror("SIZE?");
             	return NULL;
             }
@@ -696,13 +695,13 @@ void * connexion(void *info){
             return NULL;
         }
     }
-    
+    return NULL;
     error:
         printf("Message reçu non conforme : %s\n", message);
         close(socket_client);
         return NULL;
     
-    return NULL;
+    
 }
 
 void sig_handler(int signum){

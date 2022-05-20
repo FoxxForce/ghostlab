@@ -153,26 +153,14 @@ int register_to_aGame(int socket,struct list_game *games,char *message, pthread_
 
 
 
-int send_size_labyrinth(int socket,struct list_game *games,char buff[50], pthread_mutex_t lock){
-       if(buff[0]!= ' '){
-           	perror("error Protocol");
-      		return -1;   
-   	}
+int send_size_labyrinth(int socket,struct list_game *games,char * message, pthread_mutex_t lock){
 
-   	char id_game= buff[1];
+   	char id_game= message[6];
     uint8_t id = *(uint8_t*)&id_game;
 
-	char end[3]; 
-	strncpy(end,buff+2,3);
-	end[3]='\0';
-	if(strncmp(end, "***",3)!=0){
-		perror("error Protocol");
-      		return -1;
-	}
     pthread_mutex_lock(&lock);
     game* game= get_game(games,id_game);
     if(game==NULL){
-        
         if (send(socket,"DUNNO***",8,0)==-1){
             perror("error send");
             close(socket);
@@ -186,7 +174,7 @@ int send_size_labyrinth(int socket,struct list_game *games,char buff[50], pthrea
     int position = 0;
     memcpy(reply+position,"SIZE! ",6);
     position+=sizeof(char)*6;
-    memcpy(reply+position,&id,sizeof(uint8_t));
+    memcpy(reply+position,&game->num,sizeof(uint8_t));
     position+=sizeof(uint8_t);
     memcpy(reply+position," ", sizeof(char));
     position += sizeof(char);
@@ -1060,26 +1048,19 @@ int send_gobye(int socket, player * p, game* game){
     return 0;
 }
 
-int send_resize_labyrinth(int socket, game *game,char buff [50]){
-    if(buff[0]!= ' '){
-        perror("error Espace");
-        return -1;
-    }
-    printf("%s\n",buff);
+int send_resize_labyrinth(int socket, game *game,char * message){
 
     uint16_t h ;
     uint16_t w ;
     uint8_t nb_ghosts;
-    int position = 1;
-    memcpy(&h, buff+position, sizeof(uint16_t));
+    int position = 6;
+    memcpy(&h, message+position, sizeof(uint16_t));
     position += sizeof(uint16_t)+1;
     h=ntohs(h);
-    memcpy(&w, buff+position, sizeof(uint16_t));
-    printf("%s\n",buff+position);
+    memcpy(&w, message+position, sizeof(uint16_t));
     w=ntohs(w);
     position += sizeof(uint16_t)+1;
-    memcpy(&nb_ghosts, buff+position, sizeof(uint8_t));
-    nb_ghosts=nb_ghosts;
+    memcpy(&nb_ghosts, message+position, sizeof(uint8_t));
     position += sizeof(uint8_t);
     pthread_mutex_lock(&game->lock);
     labyrinth * lab = create_labyrinth(h,w,nb_ghosts);

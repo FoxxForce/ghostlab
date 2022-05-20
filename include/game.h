@@ -21,6 +21,9 @@ struct game
     int pipes[2];
     //Ajouter une liste de joueur
 };
+static const uint16_t DEFAULT_H = 10;
+static const uint16_t DEFAULT_W = 10;
+static const uint8_t DEFAULT_F = 10;
 struct game * create_game(uint8_t num, player * p, char *ip, char * port );
 void free_game(game * g);
 #endif // GAME

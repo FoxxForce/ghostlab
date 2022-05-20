@@ -161,7 +161,7 @@ public class Request{
         System.out.println("Entrez la distance à parcourir :");
 
         while(!in.hasNextInt()){
-            in.next();
+            in.nextLine();
             System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
         }
         String d = in.nextLine();
@@ -185,7 +185,7 @@ public class Request{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez le numéro de la partie :");
         while(!in.hasNextInt()){
-            in.next();
+            in.nextLine();
             System.out.println("Veuillez entrer un entier");
         }
         int val = in.nextInt();
@@ -214,23 +214,23 @@ public class Request{
         short w;
         byte g;
         System.out.println("Entrez la nouvelle hauteur :");
-           while(!in.hasNextInt()){
-             in.next();
-                System.out.println("La hauteur doit être un entier compris entre 10 et 1000");
+        while(!in.hasNextInt()){
+            in.nextLine();
+            System.out.println("La hauteur doit être un entier compris entre 10 et 1000");
             
         }
         h= (short)in.nextInt();
         System.out.println("Entrez la nouvelle largeur :");
-           while(!in.hasNextInt()){
-            in.next();
-                System.out.println("La largeur doit être un entier compris entre 10 et 1000");
-            
+        while(!in.hasNextInt()){
+            in.nextLine();
+            System.out.println("La largeur doit être un entier compris entre 10 et 1000");
+        
         }
         w= (short)in.nextInt();
-         System.out.println("Entrez le nombre de fantômes :");
-              while(!in.hasNextInt()){
-                in.next();
-                System.out.println("Le nombre de fantômes doit être un entier compris entre 1 et 120");
+        System.out.println("Entrez le nombre de fantômes :");
+        while(!in.hasNextInt()){
+            in.nextLine();
+            System.out.println("Le nombre de fantômes doit être un entier compris entre 1 et 120");
         }
         g= (byte)in.nextInt();
         byte[] mess = "RESIZ hh ll n***".getBytes();
@@ -247,7 +247,7 @@ public class Request{
         Scanner in = new Scanner(System.in);
         System.out.println("Entrez le numéro de la partie :");
         while(!in.hasNextInt()){
-            in.next();
+            in.nextLine();
             System.out.println("Veuillez entrer un entier");
         }
         int val = in.nextInt();
@@ -272,7 +272,7 @@ public class Request{
         String id = in.nextLine() +"aaaaaaaa";
         System.out.println("Entrez le numéro de la partie :");
         while(!in.hasNextInt()){
-            in.next();
+            in.nextLine();
             System.out.println("Veuillez entrer un entier");
         }
         byte m = (byte)in.nextInt();
@@ -304,13 +304,13 @@ public class Request{
         String y;
         System.out.println("Entrez la coordonnée x de la destination :");
         while(!in.hasNextInt()){
-            in.next();
+            in.nextLine();
             System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
         }
         x = in.nextLine();
         System.out.println("Entrez la coordonnée y de la destination :");
         while(!in.hasNextInt()){
-            in.next();
+            in.nextLine();
             System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
         }    
         y = in.nextLine();
@@ -332,13 +332,13 @@ public class Request{
         String y;
         System.out.println("Entrez la coordonnée x de la destination :");
         while(!in.hasNextInt()){
-            in.next();
+            in.nextLine();
             System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
         }
         x = in.nextLine();
         System.out.println("Entrez la coordonnée y de la destination :");
         while(!in.hasNextInt()){
-            in.next();
+            in.nextLine();
             System.out.println("Les coordonnées doivent être des entiers compris entres 0 et 999");
         }    
         y = in.nextLine();
@@ -480,9 +480,11 @@ public class Request{
             System.out.println(req);
         }
         if(req.equals("RESOK***")){
-            System.out.println("Partie redimensionnée !  " );
-        }else{
-            System.out.println("Erreur recvReplyRESIZ " + req.substring(0,5));
+            System.out.println("Partie redimensionnée !" );
+        }else if(req.equals("DUNNO***")){
+            System.out.println("Vous n'avez pas le droit de redimensionner le labyrinthe" );
+        }else {
+            System.out.println("Erreur recvReplyRESIZ " + req);
         }
     }
 
@@ -541,8 +543,8 @@ public class Request{
         }
         if(req.substring(0,5).equals("SIZE!")){
             byte m = (byte) buf[6];
-            short h = (short) (buf[8] + buf[9]);
-            short w = (short) (buf[11] + buf[12]);
+            short h = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
+            short w = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
             System.out.println("Partie " + m + " : " + "hauteur " + h + " largeur " + w);
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("La partie n'existe pas.");
@@ -615,7 +617,6 @@ public class Request{
     public boolean recvReplyGLIS() throws Exception{
         char[] buf = new char[10];
         int recu = 0;
-        System.out.println("DS");
         while(recu<10 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
             recu += br.read(buf, recu, 10-recu);
         }
@@ -890,8 +891,8 @@ public class Request{
         }
         String req1 = new String(buf1);
         if(req1.substring(0,5).equals("SHOW!")){
-            short h = (short) (buf1[6] + buf1[7]);
-            short w = (short) (buf1[9] + buf1[10]);
+            short h = (short) ((buf1[6] & 0xff) << 8 | (buf1[7] & 0xff));
+            short w = (short) ((buf1[9] & 0xff) << 8 | (buf1[10] & 0xff));
             char[] buf2 = new char[h*w+3];
             recu = 0;
             while(recu<h*w+3){
