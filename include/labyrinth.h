@@ -26,7 +26,7 @@ struct cellule
    
 };
 static const char PLAYER = 'P';
-static const char GHOST = 'F';
+static const char GHOST = 'G';
 static const char WALL = '#';
 static const char ITEM = 'O';
 static const char TRAP = 'X';
