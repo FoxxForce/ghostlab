@@ -28,7 +28,7 @@ public class Client{
             Socket sock = new Socket(args[1], Integer.valueOf(args[2]));
             BufferedReader br = new BufferedReader(new InputStreamReader(sock.getInputStream()));
             PrintWriter pw = new PrintWriter(new OutputStreamWriter(sock.getOutputStream()));
-            Request rq = new Request(br, pw, sock.getOutputStream(), args[0]);
+            Request rq = new Request(br, pw, sock.getOutputStream(), args[0], sock);
             rq.recvReplyGAME();
             rq.listCommandBeforeGame();
             while(rq.requestBeforeGame()){

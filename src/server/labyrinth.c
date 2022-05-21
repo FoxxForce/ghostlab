@@ -8,15 +8,20 @@ labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f){
     if(h<10){
         h = 10;
     }
+    if(h>999){
+        h = 999;
+    }
     if(w<10){
         w = 10;
+    }
+    if(w>999){
+        w = 999;
     }
     if(f==0){
         f = 1;
     }
     labyrinth->h = h;
     labyrinth->w = w;
-    labyrinth->nb_ghosts = f;
     labyrinth->laby = malloc(sizeof(char *)*h);
     if(labyrinth->laby==NULL){
         return NULL;
@@ -53,10 +58,26 @@ labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f){
     cell.x = x;
     cell.y = y;
     generation(cell, labyrinth);
+    int n = nb_empty(labyrinth);
+    if(n<=f){
+        f = n - 5;
+    }
+    labyrinth->nb_ghosts = f;
     put_ghost(labyrinth, f);
     return labyrinth;
 }
 
+int nb_empty(labyrinth *l){
+    int nb = 0;
+    for(int i=0; i<l->h; i++){
+        for(int j=0; j<l->w; j++){
+            if(l->laby[i][j]==EMPTY){
+                nb++;
+            }
+        }
+    }
+    return nb;
+}
 void generation(struct cellule c, struct labyrinth * labyrinth){
     labyrinth->laby[c.x][c.y] = EMPTY;
     struct cellule neighbours[4];

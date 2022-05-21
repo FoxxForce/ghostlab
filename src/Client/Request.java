@@ -1,6 +1,7 @@
 import java.io.*;
 import java.net.*;
 import java.util.Scanner;
+import java.nio.*;
 
 public class Request{
     private BufferedReader br;
@@ -10,12 +11,14 @@ public class Request{
     private String ipMulticast;
     private String port;
     private boolean registered;
-    public Request(BufferedReader br, PrintWriter pw, OutputStream os, String port){
+    private Socket s;
+    public Request(BufferedReader br, PrintWriter pw, OutputStream os, String port, Socket s){
         this.br = br;
         this.pw = pw;
         this.os = os;
         this.port = port;
         this.registered = false;
+        this.s = s;
     }
     
     public int getPortMulticast(){
@@ -583,10 +586,10 @@ public class Request{
 
     }
     public void recvReplySIZE() throws Exception{
-        char[] buf = new char[16];
+        byte[] buf = new byte[16];
         int recu = 0;
         while(recu<16 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
-            recu += br.read(buf, recu, 16-recu);
+            recu += s.getInputStream().read(buf, recu, 16-recu);
         }
         String req = new String(buf);
         if(Client.VERB){
@@ -594,8 +597,8 @@ public class Request{
         }
         if(req.substring(0,5).equals("SIZE!")){
             byte m = (byte) buf[6];
-            short h = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
-            short w = (short) ((buf[11] & 0xff) << 8 | (buf[12] & 0xff));
+            int h = (((byte) buf[9]) & 0xff) + (((byte)buf[8]) & 0xff) * 0x100;
+            int w = (((byte) buf[12]) & 0xff) + (((byte) buf[11]) & 0xff) * 0x100;
             System.out.println("Partie " + m + " : " + "hauteur " + h + " largeur " + w);
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("La partie n'existe pas.");
@@ -743,7 +746,7 @@ public class Request{
         if(Client.VERB){
             System.out.println("[ "+req+" ]");
         }
-        if(req.equals("GOBYE***")){
+        else if(req.equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
         }
@@ -934,19 +937,19 @@ public class Request{
     }
 
     public boolean recvReplyLABSH() throws Exception{
-        char[] buf1 = new char[12];
+        byte[] buf1 = new byte[12];
         int recu = 0;
         while(recu<12 && (recu<3 || (buf1[recu-3]!='*' || buf1[recu-2]!='*' || buf1[recu-1]!='*'))){
-            recu += br.read(buf1, recu, 12-recu);
+            recu += s.getInputStream().read(buf1, recu, 12-recu);
         }
         String req1 = new String(buf1);
         if(req1.substring(0,5).equals("SHOW!")){
             short h = (short) ((buf1[6] & 0xff) << 8 | (buf1[7] & 0xff));
             short w = (short) ((buf1[9] & 0xff) << 8 | (buf1[10] & 0xff));
-            char[] buf2 = new char[h*w+3];
+            byte[] buf2 = new byte[h*w+3];
             recu = 0;
             while(recu<h*w+3){
-                recu += br.read(buf2, recu, h*w+3-recu);
+                recu += s.getInputStream().read(buf2, recu, h*w+3-recu);
             }
             String req2 = new String(buf2);
             if(Client.VERB){
