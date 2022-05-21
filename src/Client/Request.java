@@ -25,6 +25,21 @@ public class Request{
     public String getIpMulticast(){
         return ipMulticast;
     }
+
+    public void listCommandBeforeGame(){
+        System.out.println("NEWPL : Créer une partie");
+        System.out.println("GAME? : Afficher la liste des parties");
+        System.out.println("LIST? : Afficher la liste des joueurs d'une partie");
+        System.out.println("UNREG : Se désincrire d'une partie");
+        System.out.println("SIZE? : Demander la taille du labyrinthe d'une partie");
+        System.out.println("START : Commencez la partie");
+        System.out.println("REGIS : Rejoindre une partie");
+        System.out.println("ITMON : Activer le mode ITEMS");
+        System.out.println("CHEAT : Activer le mode CHEAT");
+        System.out.println("RESIZ : Redimensionner le labyrinthe de la partie");
+        System.out.println("COMMA : Afficher la liste des commandes\n");
+    }
+
     public boolean requestBeforeGame(){
         try{
             BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
@@ -66,6 +81,8 @@ public class Request{
             }else if(req.equals("RESIZ")){
                 sendRequestRESIZ();
                 recvReplyRESIZ();
+            }else if(req.equals("COMMA")){
+                listCommandBeforeGame();
             }else{
                 System.out.println("Commande non reconnue");
             }
@@ -75,6 +92,30 @@ public class Request{
         return true;
     }
 
+    public void listCommandDuringGame(){
+        System.out.println("UPMOV/RIMOV/LEMOV/DOMOV : Se déplacer dans une direction");
+        System.out.println("MALL? : Envoyer un message à tous les joueurs");
+        System.out.println("SEND? : Envoyer un message à un joueur");
+        System.out.println("GLIS? : Afficher la liste des joueurs de la partie");
+        System.out.println("IQUIT : Quitter la partie");
+        System.out.println("EXTEN : Afficher les commandes des extensions");
+        System.out.println("COMMA : Afficher la liste des commandes\n");
+    }
+
+    public void listCommandExtension(){
+        System.out.println("ITEM? : Afficher les objets possédés");
+        System.out.println("ITTEL : Utiliser un objet TEL");
+        System.out.println("ITBON : Utiliser un objet BON");
+        System.out.println("ITTRA : Utiliser un objet TRA");
+        System.out.println("KILLG : Attraper tous les fantômes");
+        System.out.println("LABSH : Afficher le labyrinthe");
+        System.out.println("GODME : Activer le mode GOD");
+        System.out.println("UNGOD : Désactiver le mode GOD");
+        System.out.println("GIVCH : Donner le mode CHEAT à un joueur");
+        System.out.println("ITINF : Activer le mode items illimités");
+        System.out.println("NOINF : Désactiver le mode items illimités");
+        System.out.println("ITTRA : Utiliser un objet TRA\n");
+    }
     public boolean requestDuringGame(){
         try{
             BufferedReader sys = new BufferedReader(new InputStreamReader(System.in));
@@ -129,6 +170,10 @@ public class Request{
             }else if(req.equals("IQUIT")){
                 sendRequestIQUIT();
                 return recvReplyIQUIT();
+            }else if(req.equals("COMMA")){
+                listCommandDuringGame();
+            }else if(req.equals("EXTEN")){
+                listCommandExtension();
             }else{
                 System.out.println("Commande non reconnue");
             }

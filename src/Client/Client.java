@@ -22,6 +22,7 @@ public class Client{
             PrintWriter pw = new PrintWriter(new OutputStreamWriter(sock.getOutputStream()));
             Request rq = new Request(br, pw, sock.getOutputStream(), args[0]);
             rq.recvReplyGAME();
+            rq.listCommandBeforeGame();
             while(rq.requestBeforeGame()){
             }
             MulticastSocket mso=new MulticastSocket(rq.getPortMulticast());
@@ -97,6 +98,7 @@ public class Client{
 			t1.start();
             t2.start();
             rq.recvReplyPOSIT();
+            rq.listCommandDuringGame();
             while(rq.requestDuringGame()){
                 
             }
