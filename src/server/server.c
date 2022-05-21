@@ -84,7 +84,7 @@ void * connexion(void *info){
         }
         message[recu] = '\0';
         if(VERB){
-            printf("%s\n", message);
+            printf("[ %s ]\n", message);
         }
         if(strncmp(message, "NEWPL", 5)==0){
             if(check_newpl(message, recu)==0){
@@ -339,6 +339,9 @@ void * connexion(void *info){
         pthread_mutex_lock(&game_play->lock);
         int nb_ghosts = game_play->labyrinth->nb_ghosts;
         pthread_mutex_unlock(&game_play->lock);
+        if(VERB){
+            printf("[ %s ]\n", message);
+        }
         if(nb_ghosts==0){
             if(send(socket_client, "GOBYE***",8,0)==-1){
                 perror("error send");
@@ -347,9 +350,6 @@ void * connexion(void *info){
             return NULL;
         }
         message[recu] = '\0';
-        if(VERB){
-            printf("%s\n", message);
-        }
         if(strncmp(message, "UPMOV", 5)==0 || strncmp(message, "RIMOV", 5)==0 || strncmp(message, "LEMOV", 5)==0 || strncmp(message, "DOMOV", 5)==0) {
             if(check_mov(message, recu)==0){
                 goto error;
@@ -713,8 +713,16 @@ void sig_handler(int signum){
 
 int main(int argc, char * argv[]) {
     signal(SIGINT,sig_handler);
-    if(argc!=2){
-        printf("Veuillez donner un numéro de port en argument\n");
+    if(argc!=3){
+        printf("Veuillez donner un numéro de port en argument ainsi que 0 ou 1 pour le mode verbeux\n");
+        return -1;
+    }
+    if(strncmp(argv[2],"0",1) == 0){
+        VERB = 0;
+    }else if(strncmp(argv[2],"1",1) == 0){
+        VERB = 1;
+    }else{
+        printf("L'argument pour le mode verbeux doit soit être 0 ou 1.\n");
         return -1;
     }
     int s = socket(PF_INET, SOCK_STREAM, 0);

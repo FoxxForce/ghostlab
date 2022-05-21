@@ -1,6 +1,7 @@
 import java.io.*;
 import java.net.*;
 import java.util.Scanner;
+import java.nio.*;
 
 public class Request{
     private BufferedReader br;
@@ -10,12 +11,14 @@ public class Request{
     private String ipMulticast;
     private String port;
     private boolean registered;
-    public Request(BufferedReader br, PrintWriter pw, OutputStream os, String port){
+    private Socket s;
+    public Request(BufferedReader br, PrintWriter pw, OutputStream os, String port, Socket s){
         this.br = br;
         this.pw = pw;
         this.os = os;
         this.port = port;
         this.registered = false;
+        this.s = s;
     }
     
     public int getPortMulticast(){
@@ -455,6 +458,9 @@ public class Request{
             recu += br.read(buf, recu, 39-recu);
         }
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println("[ "+req+" ]");
+        }
         if(req.substring(0,5).equals("WELCO")){
             byte m = (byte) buf[6];
             short h = (short) (buf[8] + buf[9]);
@@ -477,6 +483,9 @@ public class Request{
             recu += br.read(buf, recu, 21-recu);
         }
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println("[ "+req+" ]");
+        }
         if(req.substring(0,5).equals("MOVE!")){
             String x = req.substring(6,9);
             String y = req.substring(10,13);
@@ -504,7 +513,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,5).equals("REGOK")){
             registered = true;
@@ -522,7 +531,7 @@ public class Request{
         br.read(buf,0,8);
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.equals("RESOK***")){
             System.out.println("Partie redimensionnée !" );
@@ -541,7 +550,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,5).equals("REGOK")){
             registered = true;
@@ -563,7 +572,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,5).equals("UNROK")){
             registered = false;
@@ -577,19 +586,19 @@ public class Request{
 
     }
     public void recvReplySIZE() throws Exception{
-        char[] buf = new char[16];
+        byte[] buf = new byte[16];
         int recu = 0;
         while(recu<16 && (recu<3 || (buf[recu-3]!='*' || buf[recu-2]!='*' || buf[recu-1]!='*'))){
-            recu += br.read(buf, recu, 16-recu);
+            recu += s.getInputStream().read(buf, recu, 16-recu);
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,5).equals("SIZE!")){
             byte m = (byte) buf[6];
-            short h = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
-            short w = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
+            int h = (((byte) buf[9]) & 0xff) + (((byte)buf[8]) & 0xff) * 0x100;
+            int w = (((byte) buf[12]) & 0xff) + (((byte) buf[11]) & 0xff) * 0x100;
             System.out.println("Partie " + m + " : " + "hauteur " + h + " largeur " + w);
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("La partie n'existe pas.");
@@ -612,9 +621,8 @@ public class Request{
             while(recu<12*nbGames){
                 recu += br.read(buf, recu, 12*nbGames-recu);
             }
-            
             if(Client.VERB){
-                System.out.println(req + new String(buf));
+                System.out.println("[ "+req + new String(buf)+" ]");
             }
             for(int i=0; i<nbGames; i++){
                 System.out.println("Partie " + (byte) buf[6+12*i] + " : Nombre de joueurs " + (byte) buf[8+12*i]);
@@ -641,7 +649,7 @@ public class Request{
             }
             StringBuffer message = new StringBuffer();
             if(Client.VERB){
-                System.out.println(req + message);
+                System.out.println("[ "+req + message+" ]");
             }
             message.append(buf, 0, 17*nbPlayers);
             for(int i=0; i<nbPlayers; i++){
@@ -676,7 +684,7 @@ public class Request{
             }
             StringBuffer message = new StringBuffer();
             if(Client.VERB){
-                System.out.println(req + message);
+                System.out.println("[ "+req + message+" ]");
             }
             message.append(buf, 0, 30*nbPlayers);
             for(int i=0; i<nbPlayers; i++){
@@ -700,7 +708,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.equals("ITMOK***")){
             System.out.println("Le mode ITEMS est activé !");
@@ -719,7 +727,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,5).equals("POSIT")){
             System.out.println(req);
@@ -736,7 +744,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         else if(req.equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
@@ -757,7 +765,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.equals("SEND!***")){
             System.out.println("Le message a bien été envoyé !");
@@ -783,7 +791,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-                System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,6).equals("ITEM! ")){
             byte nbBON = (byte) buf[6];
@@ -809,7 +817,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.equals("BONOK***")){
             System.out.println("Le bonus a été activé !");
@@ -840,7 +848,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,6).equals("TELOK ")){
             System.out.println("Vous vous êtes téléporté à la position x=" + req.substring(6, 9) + " y=" + req.substring(10, 13));
@@ -867,7 +875,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,6).equals("TRAOK ")){
             System.out.println("Le piège a bien été posé à la position x=" + req.substring(6, 9) + " y=" + req.substring(10, 13));
@@ -894,7 +902,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.equals("CHTOK***")){
             System.out.println("Le mode CHEAT est activé !");
@@ -913,7 +921,7 @@ public class Request{
         }
         String req = new String(buf);
         if(Client.VERB){
-            System.out.println(req);
+            System.out.println("[ "+req+" ]");
         }
         if(req.substring(0,5).equals("KILAL")){
             System.out.println("Tricheur ! Vous avez tué tous les fantomes et terminez avec "+req.substring(15,19)+" points.");
@@ -929,28 +937,37 @@ public class Request{
     }
 
     public boolean recvReplyLABSH() throws Exception{
-        char[] buf1 = new char[12];
+        byte[] buf1 = new byte[12];
         int recu = 0;
         while(recu<12 && (recu<3 || (buf1[recu-3]!='*' || buf1[recu-2]!='*' || buf1[recu-1]!='*'))){
-            recu += br.read(buf1, recu, 12-recu);
+            recu += s.getInputStream().read(buf1, recu, 12-recu);
         }
         String req1 = new String(buf1);
         if(req1.substring(0,5).equals("SHOW!")){
             short h = (short) ((buf1[6] & 0xff) << 8 | (buf1[7] & 0xff));
             short w = (short) ((buf1[9] & 0xff) << 8 | (buf1[10] & 0xff));
-            char[] buf2 = new char[h*w+3];
+            byte[] buf2 = new byte[h*w+3];
             recu = 0;
             while(recu<h*w+3){
-                recu += br.read(buf2, recu, h*w+3-recu);
+                recu += s.getInputStream().read(buf2, recu, h*w+3-recu);
             }
             String req2 = new String(buf2);
+            if(Client.VERB){
+                System.out.println("[ "+req1+req2+" ]");
+            }
             System.out.println("Voici la disposition actuelle du labyrinthe :");
             for(int i = 0; i<req2.length()-w+3; i+=w){
                 System.out.println(req2.substring(i, i+w));
             }
         }else if(req1.substring(0,8).equals("CHOFF***")){
+            if(Client.VERB){
+                System.out.println("[ "+req1+" ]");
+            }
             System.out.println("Vous ne possédez pas le mode CHEAT.");
         }else if(req1.substring(0,8).equals("GOBYE***")){
+            if(Client.VERB){
+                System.out.println("[ "+req1+" ]");
+            }
             System.out.println("Partie terminée ! BYE");
             return false;
         }else{
@@ -966,6 +983,9 @@ public class Request{
             recu += br.read(buf, recu, 8-recu);
         }
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println("[ "+req+" ]");
+        }
         if(req.equals("GODON***")){
             System.out.println("God mode activé.");
         }else if(req.equals("ACTIF***")){
@@ -988,6 +1008,9 @@ public class Request{
             recu += br.read(buf, recu, 8-recu);
         }
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println("[ "+req+" ]");
+        }
         if(req.equals("GDOFF***")){
             System.out.println("God mode désactivé.");
         }else if(req.equals("NOTON***")){
@@ -1010,6 +1033,9 @@ public class Request{
             recu += br.read(buf, recu, 17-recu);
         }
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println("[ "+req+" ]");
+        }
         if(req.substring(0,5).equals("GAVE!")){
             String id = req.substring(6,14);
             System.out.println("CHEAT mode envoyé à "+id);
@@ -1035,6 +1061,9 @@ public class Request{
             recu += br.read(buf, recu, 8-recu);
         }
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println("[ "+req+" ]");
+        }
         if(req.equals("INFON***")){
             System.out.println("Mode item infini activé.");
         }else if(req.equals("ACTIF***")){
@@ -1059,6 +1088,9 @@ public class Request{
             recu += br.read(buf, recu, 8-recu);
         }
         String req = new String(buf);
+        if(Client.VERB){
+            System.out.println("[ "+req+" ]");
+        }
         if(req.equals("INOFF***")){
             System.out.println("Mode item infini désactivé.");
         }else if(req.equals("NOTON***")){
@@ -1086,7 +1118,7 @@ public class Request{
         if(Client.VERB){
             System.out.println(req);
         }
-        else if(req.equals("GOBYE***")){
+        if(req.equals("GOBYE***")){
             System.out.println("vous avez quitté la partie");
             return false;
             

@@ -13,14 +13,22 @@ public class Client{
     public static boolean VERB = false;
     public static void main(String[] args){
         try{
-            if(args.length<3 || !isNumeric(args[0]) || !isNumeric(args[2])){
-                System.out.println("3 arguments attendus : Port UDP, Adresse serveur et Port serveur");
+            if(args.length<4 || !isNumeric(args[0]) || !isNumeric(args[2]) || !isNumeric(args[3])){
+                System.out.println("4 arguments attendus : Port UDP, Adresse serveur, Port serveur et mode verbeux (0 ou 1)");
+                return;
+            }
+            if(args[3].equals("0")){
+                VERB = false;
+            }else if(args[3].equals("1")){
+                VERB = true;
+            }else{
+                System.out.println("L'argument pour le mode verbeux doit soit être 0 ou 1.");
                 return;
             }
             Socket sock = new Socket(args[1], Integer.valueOf(args[2]));
             BufferedReader br = new BufferedReader(new InputStreamReader(sock.getInputStream()));
             PrintWriter pw = new PrintWriter(new OutputStreamWriter(sock.getOutputStream()));
-            Request rq = new Request(br, pw, sock.getOutputStream(), args[0]);
+            Request rq = new Request(br, pw, sock.getOutputStream(), args[0], sock);
             rq.recvReplyGAME();
             rq.listCommandBeforeGame();
             while(rq.requestBeforeGame()){
@@ -36,7 +44,7 @@ public class Client{
                         mso.receive(paquet);
                         String message = new String(paquet.getData(),0,paquet.getLength());
                         if(VERB){
-                            System.out.println(message);
+                            System.out.println("[ "+ message +" ]");
                         }
                         if(message.substring(0,6).equals("MESSA ")){
                             System.out.println("Message multicast - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3));
@@ -79,6 +87,9 @@ public class Client{
                     while(true){
                         dso.receive(paquet);
                         String message = new String(paquet.getData(),0,paquet.getLength());
+                        if(VERB){
+                            System.out.println("[ "+ message +" ]");
+                        }
                         if(message.substring(0,6).equals("MESSP ")){
                             System.out.println("Message privé - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3));
                         }else{

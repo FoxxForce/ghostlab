@@ -42,5 +42,6 @@ void free_labyrinth(labyrinth * labyrinth);
 int position_player(labyrinth * labyrinth, player * p);
 int teleport_player(labyrinth * labyrinth, player * p, char * x, char * y);
 int place_trap(labyrinth * labyrinth, char * x, char * y);
+int nb_empty(labyrinth *l);
 #endif // LABYRINTH
 
