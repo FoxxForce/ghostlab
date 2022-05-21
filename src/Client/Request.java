@@ -595,7 +595,7 @@ public class Request{
         if(req.substring(0,5).equals("SIZE!")){
             byte m = (byte) buf[6];
             short h = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
-            short w = (short) ((buf[8] & 0xff) << 8 | (buf[9] & 0xff));
+            short w = (short) ((buf[11] & 0xff) << 8 | (buf[12] & 0xff));
             System.out.println("Partie " + m + " : " + "hauteur " + h + " largeur " + w);
         }else if(req.substring(0,8).equals("DUNNO***")){
             System.out.println("La partie n'existe pas.");
@@ -743,7 +743,7 @@ public class Request{
         if(Client.VERB){
             System.out.println("[ "+req+" ]");
         }
-        else if(req.equals("GOBYE***")){
+        if(req.equals("GOBYE***")){
             System.out.println("Partie terminée ! BYE");
             return false;
         }
@@ -1115,7 +1115,7 @@ public class Request{
         if(Client.VERB){
             System.out.println(req);
         }
-        else if(req.equals("GOBYE***")){
+        if(req.equals("GOBYE***")){
             System.out.println("vous avez quitté la partie");
             return false;
             

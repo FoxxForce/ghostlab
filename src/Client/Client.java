@@ -44,7 +44,7 @@ public class Client{
                         mso.receive(paquet);
                         String message = new String(paquet.getData(),0,paquet.getLength());
                         if(VERB){
-                            System.out.println(message);
+                            System.out.println("[ "+ message +" ]");
                         }
                         if(message.substring(0,6).equals("MESSA ")){
                             System.out.println("Message multicast - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3));
@@ -87,6 +87,9 @@ public class Client{
                     while(true){
                         dso.receive(paquet);
                         String message = new String(paquet.getData(),0,paquet.getLength());
+                        if(VERB){
+                            System.out.println("[ "+ message +" ]");
+                        }
                         if(message.substring(0,6).equals("MESSP ")){
                             System.out.println("Message privé - " + message.substring(6, 14) + " :"+ message.substring(14, message.length()-3));
                         }else{
