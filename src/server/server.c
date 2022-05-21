@@ -717,9 +717,9 @@ int main(int argc, char * argv[]) {
         printf("Veuillez donner un numéro de port en argument ainsi que 0 ou 1 pour le mode verbeux\n");
         return -1;
     }
-    if(strncmp(argv[2],"0",1)){
+    if(strncmp(argv[2],"0",1) == 0){
         VERB = 0;
-    }else if(strncmp(argv[2],"1",1)){
+    }else if(strncmp(argv[2],"1",1) == 0){
         VERB = 1;
     }else{
         printf("L'argument pour le mode verbeux doit soit être 0 ou 1.\n");
