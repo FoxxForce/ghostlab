@@ -83,7 +83,7 @@ void * connexion(void *info){
             return NULL;
         }
         message[recu] = '\0';
-        if(!VERB){
+        if(VERB){
             printf("[ %s ]\n", message);
         }
         if(strncmp(message, "NEWPL", 5)==0){
@@ -339,7 +339,7 @@ void * connexion(void *info){
         pthread_mutex_lock(&game_play->lock);
         int nb_ghosts = game_play->labyrinth->nb_ghosts;
         pthread_mutex_unlock(&game_play->lock);
-        if(!VERB){
+        if(VERB){
             printf("[ %s ]\n", message);
         }
         if(nb_ghosts==0){
