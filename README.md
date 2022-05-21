@@ -5,14 +5,16 @@
 Compilation: sur le répértoire ghostlab exécuter le makefile: 
                                       make 
 Exécution Serveur:  
-                                     ./server portTCP
-où port est le port tcp du serveur. 
+                                     ./server portTCP verb
+où port est le port tcp du serveur et verb avec 0 ou 1. 
 
 Exécution Client: 
-                                    java Client portUdp ip portserveur 
+                                    java Client portUdp ip portserveur verb
 où portUdp est le port udp du client
 ip est l'adresse ip de la machine où tourne le serveur
-et portserveur est le port du serveur. 
+portserveur est le port du serveur 
+et verb avec 0 ou 1. 
+
 
 ## Extensions :
 
