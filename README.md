@@ -2,14 +2,16 @@
 
 ## Compilation et Exécution: 
 
-Pour compiler le projet: il faut se exécuter le makefile dans le répertoire ghostlab. 
-Pour exécuter le serveur: il faut lancer la commande: 
-                                     ./server port
+Compilation: sur le répértoire ghostlab exécuter le makefile: 
+                                      make 
+Exécution Serveur:  
+                                     ./server portTCP
 où port est le port tcp du serveur. 
-Pour exécuter le client: il faut lancer la commande: 
-                                    java Client portUdp machine portserveur 
+
+Exécution Client: 
+                                    java Client portUdp ip portserveur 
 où portUdp est le port udp du client
-machine est la machine où tourne le serveur
+ip est l'adresse ip de la machine où tourne le serveur
 et portserveur est le port du serveur. 
 
 ## Extensions :
@@ -41,17 +43,18 @@ ITEM? :
  
 Réponses :
 
-> ITEM! item1 item2 item3*** - si c'est bon, item1,2 et 3 sont des entiers codés sur 1 octet. 
+> ITEM! item1 item2 item3*** - si c'est bon, item1,2 et 3 sont des entiers codés sur 1 octet, 
+ où item1 correspond à l'item BON (Bonus), item2 correspond à l'item TEL (téléportation) et item3 à TRA (piège) 
  
 > ITOFF*** - si le mode ITEMS n'est pas activé
  
 ITTEL :
  
-> ITTEL x y*** - se téléporte aux coordonnées x y, avec x et y des entiers codés sur 3 octets
+> ITTEL x y*** - se téléporte aux coordonnées x y, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondant à un numéro de ligne. 
  
 Réponses :
 
-> TELOK x y*** - si c'est bon, avec x et y des entiers codés sur 3 octets.
+> TELOK x y*** - si c'est bon, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondant à un numéro de ligne.
  
 > NOITM*** - si vous ne possédez pas d'item téléportation.
  
@@ -75,11 +78,11 @@ Réponses :
  
 ITTRA :
  
-> ITTRA x y*** - pose un piège à l'emplacement x y, avec x et y des entiers codés sur 3 octets.
+> ITTRA x y*** - pose un piège à l'emplacement x y, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondant à un numéro de ligne.
  
 Réponses :
 
-> TRAOK x y*** - si c'est bon, avec x et y des entiers codés sur 3 octets. 
+> TRAOK x y*** - si c'est bon, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondant à un numéro de ligne. 
  
 > NOITM*** - si vous ne possédez pas d'item trap.
  
@@ -105,7 +108,7 @@ LABSH :
  
 Réponses :
 
-> SHOW! h w lab*** - si c'est bon, avec h et w des entiers codés sur 2 octets et lab une suite de caractère de taille h*w
+> SHOW! h w lab*** - si c'est bon, avec h et w des entiers en little endian codés sur 2 octets et lab une suite de caractère de taille h*w
 
 > CHOFF*** - si le mode CHEAT n'est pas activé
 
