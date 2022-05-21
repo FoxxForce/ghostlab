@@ -13,8 +13,16 @@ public class Client{
     public static boolean VERB = false;
     public static void main(String[] args){
         try{
-            if(args.length<3 || !isNumeric(args[0]) || !isNumeric(args[2])){
-                System.out.println("3 arguments attendus : Port UDP, Adresse serveur et Port serveur");
+            if(args.length<4 || !isNumeric(args[0]) || !isNumeric(args[2]) || !isNumeric(args[3])){
+                System.out.println("4 arguments attendus : Port UDP, Adresse serveur, Port serveur et mode verbeux (0 ou 1)");
+                return;
+            }
+            if(args[3].equals("0")){
+                VERB = false;
+            }else if(args[3].equals("1")){
+                VERB = true;
+            }else{
+                System.out.println("L'argument pour le mode verbeux doit soit être 0 ou 1.");
                 return;
             }
             Socket sock = new Socket(args[1], Integer.valueOf(args[2]));

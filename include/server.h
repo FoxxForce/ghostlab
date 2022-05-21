@@ -18,5 +18,5 @@
 #include <unistd.h>
 #include <signal.h>
 #include "protocol_check.h"
-static const int VERB = 0;
+static int VERB = 0;
 #endif // SERVER
