@@ -5,6 +5,15 @@ labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f){
     if(labyrinth==NULL){
         return NULL;
     } 
+    if(h<10){
+        h = 10;
+    }
+    if(w<10){
+        w = 10;
+    }
+    if(f==0){
+        f = 1;
+    }
     labyrinth->h = h;
     labyrinth->w = w;
     labyrinth->nb_ghosts = f;
@@ -36,8 +45,8 @@ labyrinth * create_labyrinth(uint16_t h, u_int16_t w, uint8_t f){
     int x, y;
     srand(time(NULL));
     do{
-            x = rand() % labyrinth->h;
-            y = rand() % labyrinth->w;
+        x = rand() % labyrinth->h;
+        y = rand() % labyrinth->w;
     }
     while(labyrinth->laby[x][y]!='N');
     struct cellule cell;
