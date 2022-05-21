@@ -1,20 +1,40 @@
 # GhostLab
 
-## Compilation et Exécution: 
+## Compilation
 
-Compilation: sur le répértoire ghostlab exécuter le makefile: 
-                                      make 
-Exécution Serveur:  
-                                     ./server portTCP verb
-où port est le port tcp du serveur et verb avec 0 ou 1. 
+Dans le répértoire ghostlab exécuter le makefile : 
+- make 
+  
+##  Exécution: 
 
-Exécution Client: 
-                                    java Client portUdp ip portserveur verb
+### Exécution Serveur :  
+- ./server portTCP verb
+
+où port est le port tcp du serveur et verb avec 0 ou 1 (1 pour activer le mode verbeux). 
+
+### Exécution Client: 
+- java Client portUdp ip portserveur verb
+
 où portUdp est le port udp du client
 ip est l'adresse ip de la machine où tourne le serveur
 portserveur est le port du serveur 
-et verb avec 0 ou 1. 
+et verb avec 0 ou 1 (1 pour activer le mode verbeux). 
 
+## Architecture
+
+### Server 
+- server.c : Contient le programme principal du serveur.
+- send.c : Contient les fonctions qui envoient les réponses des requêtes des clients.
+- protocol_check.c : Contient les fonctions servant à vérifier le respect du protocole des messages reçus par le serveur.
+- game.c : Contient les fonctions manipulant la struct servant à représenter une partie.
+- list_game.c : Contient les fonctions manipulant la liste des parties.
+- labyrinth.c : Contient les fonctions générant et manipulant le labyrinthe.
+- player.c : Contient les fonctions manipulant la struct servant à représenter un joueur.
+- list_player.c : Contient les fonctions manipulant la liste des joueurs.
+
+### Client
+- Client.java : Contient le programme principal du client.
+- Request.java : Contient les fonctions gérant la communication avec le serveur.
 
 ## Extensions :
 
@@ -45,18 +65,18 @@ ITEM? :
  
 Réponses :
 
-> ITEM! item1 item2 item3*** - si c'est bon, item1,2 et 3 sont des entiers codés sur 1 octet, 
+> ITEM! item1 item2 item3*** - si c'est bon, item1, item2 et item3 sont des entiers codés sur 1 octet, 
  où item1 correspond à l'item BON (Bonus), item2 correspond à l'item TEL (téléportation) et item3 à TRA (piège) 
  
 > ITOFF*** - si le mode ITEMS n'est pas activé
  
 ITTEL :
  
-> ITTEL x y*** - se téléporte aux coordonnées x y, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondant à un numéro de ligne. 
+> ITTEL x y*** - se téléporte aux coordonnées x y, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondent à un numéro de ligne. 
  
 Réponses :
 
-> TELOK x y*** - si c'est bon, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondant à un numéro de ligne.
+> TELOK x y*** - si c'est bon, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondent à un numéro de ligne.
  
 > NOITM*** - si vous ne possédez pas d'item téléportation.
  
@@ -80,11 +100,11 @@ Réponses :
  
 ITTRA :
  
-> ITTRA x y*** - pose un piège à l'emplacement x y, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondant à un numéro de ligne.
+> ITTRA x y*** - pose un piège à l'emplacement x y, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondent à un numéro de ligne.
  
 Réponses :
 
-> TRAOK x y*** - si c'est bon, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondant à un numéro de ligne. 
+> TRAOK x y*** - si c'est bon, avec x et y des chaînes de caractères codés sur 3 octets, qui correspondent à un numéro de ligne. 
  
 > NOITM*** - si vous ne possédez pas d'item trap.
  
@@ -98,7 +118,7 @@ KILLF :
  
 Réponses :
 
-> KILAL id p*** - si c'est bon, avec id(l'id de l'utilisateur) qui est une chaîne de caractères formées de exactement 8 caractères et p(le score) une chaîne de caractères formées de 4 caractères.
+> KILAL id p*** - si c'est bon, avec id codé sur 8 octets (l'id de l'utilisateur) qui est une chaîne de caractères formées de exactement 8 caractères et p codé sur 4 (le score) une chaîne de caractères formées de 4 caractères.
  
 >FGONE id p+++ - message multi diffusé pour alerter de l'obtention des fantomes, avec id(l'id de l'utilisateur) qui est une chaîne de caractères formées de exactement 8 caractères et p(le score) une chaîne de caractères formées de 4 caractères.
 
@@ -110,7 +130,7 @@ LABSH :
  
 Réponses :
 
-> SHOW! h w lab*** - si c'est bon, avec h et w des entiers en little endian codés sur 2 octets et lab une suite de caractère de taille h*w
+> SHOW! h w lab*** - si c'est bon, avec h et w des entiers en little endian codés sur 2 octets et lab une suite de h*w caractères  
 
 > CHOFF*** - si le mode CHEAT n'est pas activé
 
@@ -144,7 +164,7 @@ GIVCH :
  
 Réponses :
 
-> GAVE! id*** - si c'est bon, avec id étant l'id du destinataire qui est une chaîne de caractères formée d'exactement 8 caractères., MESSP est aussi envoyé pour l'avertir
+> GAVE! id*** - si c'est bon, avec id étant l'id du destinataire qui est une chaîne de caractères formée d'exactement 8 caractères. MESSP est aussi envoyé pour l'avertir
 
 > HASCH*** - si le destinataire a déjà le cheat mode
  
